@@ -1,0 +1,254 @@
+/* ==========================================================================
+   Подпись разработчика в футере (components/layout/DevMark.tsx) и пасхалка кнопки в шапке
+   (components/layout/brandEgg.ts). Ни то ни другое не настраивается в админке.
+   ========================================================================== */
+
+footer {
+  position: relative;
+}
+
+/* В правом верхнем углу футера, на одной линии с надписью над заголовком. Места в потоке не занимает —
+   остальные элементы футера стоят, как стояли */
+.dev-mark {
+  --dm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: absolute;
+  top: calc(4.5rem - 0.18rem);
+  right: calc(4vw - 0.3rem);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.3rem;
+  border: 0;
+  background: none;
+  color: #f3eee7;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Зона наведения сразу шириной с раскрытое слово (растёт влево), чтобы подпись не мигала под курсором */
+.dev-mark::before {
+  content: "";
+  position: absolute;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  right: 0;
+  left: -2.6em;
+}
+
+/* В админке справа сверху кнопки «Edit» футера: подпись уходит вниз, под «Do góry» */
+footer:has(.adm-section-controls) .dev-mark {
+  top: auto;
+  bottom: 0.2rem;
+}
+
+.dev-mark:focus-visible {
+  outline: 1px solid rgba(243, 238, 231, 0.6);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.dm-word {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.dm-ch {
+  position: relative;
+  display: inline-block;
+}
+
+/* L и K: невидимая копия задаёт размер, поверх части буквы (L — стойка и «нога», K — стойка и «плечи») */
+.dm-size {
+  visibility: hidden;
+}
+
+.dm-part {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.dm-L-stem {
+  clip-path: inset(-20% 58% -20% -20%);
+}
+
+.dm-L-foot {
+  clip-path: inset(68% -20% -20% 42%);
+}
+
+.dm-K-stem {
+  clip-path: inset(-20% 64% -20% -20%);
+}
+
+.dm-K-arms {
+  clip-path: inset(-20% -20% -20% 36%);
+  transform-origin: 40% 62%;
+}
+
+.dm-L,
+.dm-K {
+  opacity: 0.72;
+  transition: opacity 0.4s ease;
+}
+
+/* Зазор L–K в закрытом виде; в раскрытом к нему добавляется отступ после «r» */
+.dm-K {
+  margin-left: 0.16em;
+}
+
+/* Хвост «izar»: колонка 0fr → 1fr (переход ширины), каждая буква поднимается из-под линии в своём «окне» */
+.dm-slot {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 0.55s var(--dm-ease) 0.22s;
+}
+
+.dm-rest {
+  position: relative;
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.dm-mask {
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.dm-mask:nth-child(4) {
+  margin-right: 0.12em;
+}
+
+.dm-new {
+  display: inline-block;
+  font-weight: 500;
+  transform: translateY(105%);
+  transition: transform 0.38s cubic-bezier(0.5, 0, 0.75, 0) calc((3 - var(--i)) * 0.045s);
+}
+
+/* Линия под хвостом: выходит из «ноги» L и тянется к K, буквы поднимаются вслед за ней */
+.dm-line {
+  position: absolute;
+  left: -0.5em;
+  right: 0.12em;
+  bottom: -0.28em;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s var(--dm-ease);
+}
+
+/* ---------- Раскрыто ---------- */
+.dev-mark.is-open .dm-L,
+.dev-mark.is-open .dm-K {
+  opacity: 1;
+}
+
+.dev-mark.is-open .dm-slot {
+  grid-template-columns: 1fr;
+  transition-delay: 0s;
+}
+
+.dev-mark.is-open .dm-new {
+  transform: none;
+  transition: transform 0.6s cubic-bezier(0.22, 1.25, 0.36, 1) calc(0.18s + var(--i) * 0.07s);
+}
+
+.dev-mark.is-open .dm-line {
+  transform: scaleX(1);
+  transition: transform 0.65s var(--dm-ease) 0.08s;
+}
+
+@media (max-width: 900px) {
+  .dev-mark {
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-L,
+  .dm-K,
+  .dm-slot,
+  .dm-new,
+  .dm-line {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ==========================================================================
+   Пасхалка в шапке: слой поверх страницы (brandEgg.ts), клики сквозь него проходят
+   ========================================================================== */
+
+.egg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.egg-layer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.egg-dot,
+.egg-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+.egg-ring {
+  border: 1.5px solid currentColor;
+  transform: translate(-50%, -50%);
+  will-change: width, height, opacity;
+}
+
+/* Круглое окно, через которое раскрывается лист чертежа (растёт через transform) */
+.egg-reveal {
+  position: absolute;
+  border-radius: 50%;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.egg-blueprint {
+  position: absolute;
+  background-color: rgba(23, 63, 112, 0.5);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+/* Монетка: кружок с инициалами крутится в 3D. Перспектива на кнопке, чтобы ребро «монетки» читалось */
+.brand.egg-coin {
+  perspective: 420px;
+}
+
+.brand.egg-coin > span:first-child {
+  backface-visibility: visible;
+  transform-style: preserve-3d;
+}

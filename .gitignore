@@ -1,0 +1,23 @@
+# зависимости и сборки
+node_modules/
+dist/
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.tsbuildinfo
+
+# локальные настройки и секреты
+.env
+.env.*
+!.env.example
+appsettings.Development.local.json
+
+# данные сервера: база, ключи cookie, загруженные картинки
+*.db
+*.db-shm
+*.db-wal
+**/keys/
+server/PortfolioApi/wwwroot/uploads/*
+!server/PortfolioApi/wwwroot/uploads/.gitkeep

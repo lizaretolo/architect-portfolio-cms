@@ -1,0 +1,340 @@
+/* ==========================================================================
+   ОКНО КАРТИНОК СТРАНИЦЫ ПРОЕКТА (projectPage/PageGallery.tsx)
+   Основа та же, что у карусели главной (lightbox.css, классы cf-*). Здесь только отличия:
+   рамка каждой картинки в её собственных пропорциях (план или вертикальное фото не обрезаются),
+   подпись внизу, значок и курсор лупы, «полёт» при открытии.
+   ========================================================================== */
+
+.cf-root.pg-root {
+  /* Подпись внизу занимает место: центральная картинка чуть ниже, чем на главной */
+  --cf-w: min(64vw, calc((100vh - 19rem) * 1.5), 1300px);
+  /* Наибольшая высота рамки: по умолчанию как у кадра 3:2 карусели главной */
+  --pg-hmax: calc(var(--cf-w) / 1.5);
+}
+
+@supports (height: 100dvh) {
+  .cf-root.pg-root {
+    --cf-w: min(64vw, calc((100dvh - 19rem) * 1.5), 1300px);
+  }
+}
+
+/* Рамка по пропорциям картинки (--pg-ar = ширина / высота): не шире --cf-w и не выше --pg-hmax.
+   Центры картинок стоят там же, где на главной, поэтому листание выглядит так же */
+.pg-root .cf-slide {
+  --pg-w: min(var(--cf-w), calc(var(--pg-hmax) * var(--pg-ar, 1.5)));
+  width: var(--pg-w);
+  height: calc(var(--pg-w) / var(--pg-ar, 1.5));
+  aspect-ratio: auto;
+  margin-left: calc(var(--pg-w) / -2);
+  margin-top: calc(var(--pg-w) / var(--pg-ar, 1.5) / -2);
+}
+
+/* Сдвиг от центра в пикселях (--pg-x считает PageGallery по ширинам картинок), а не в долях --cf-w, как на главной:
+   иначе у узких вертикальных картинок между центральной и боковыми оставались большие пустоты */
+.cf-root.pg-root .cf-slide {
+  transform: translateX(var(--pg-x, 0px)) scale(var(--cf-scale, 1));
+}
+
+/* Невидимая рамка для замера --cf-w и --pg-hmax в пикселях */
+.pg-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cf-w);
+  height: var(--pg-hmax);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Зоны листания слева и справа от центральной картинки ---------- */
+.pg-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pg-zone--prev {
+  left: 0;
+  justify-content: flex-start;
+  padding-left: max(2vw, env(safe-area-inset-left));
+}
+
+.pg-zone--next {
+  right: 0;
+  justify-content: flex-end;
+  padding-right: max(2vw, env(safe-area-inset-right));
+}
+
+.pg-arrow {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  color: #efede7;
+  background: rgba(12, 12, 11, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pg-arrow svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.pg-zone.is-hover .pg-arrow {
+  color: var(--color-bg-dark, #20221e);
+  background: #efede7;
+  border-color: #efede7;
+}
+
+.pg-zone--prev.is-hover .pg-arrow {
+  transform: translateX(-0.25rem);
+}
+
+.pg-zone--next.is-hover .pg-arrow {
+  transform: translateX(0.25rem);
+}
+
+/* Боковая картинка под курсором (через зону): затемнение уходит, картинка чуть подаётся к центру */
+.pg-root .cf-slide.is-hinted::after {
+  opacity: 0.25;
+}
+
+.pg-root .cf-slide.is-hinted {
+  --cf-scale: 0.61 !important;
+}
+
+/* Пока картинка «летит» при открытии, зоны и стрелки не нажимаются и проявляются после посадки */
+.pg-root.is-flying .pg-zone {
+  pointer-events: none;
+}
+
+.pg-zone .pg-arrow {
+  animation: pg-arrow-in 0.5s ease 0.55s backwards;
+}
+
+@keyframes pg-arrow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.pg-root .cf-slide img {
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+/* Окно «вылетает» из картинки на странице: обычное появление сцены не нужно. Класс is-flown остаётся и после посадки:
+   если снимать запрет вместе с is-flying, cf-stage-in запускался заново и сцена мигала прозрачностью (чёрная вспышка) */
+.pg-root.is-flown:not(.is-leaving) .cf-stage {
+  animation: none;
+}
+
+/* При «полёте» всё окно не проявляется целиком (cf-fade-in за 0.35 с): летящая картинка сразу видна полностью,
+   а тёмный фон за ней сгущается плавно, за время полёта (0.75 с). Название, крестик и подпись проявляются чуть позже */
+.cf-root.pg-root.is-flown:not(.is-leaving) {
+  animation: pg-backdrop-in 0.8s cubic-bezier(0.33, 0, 0.2, 1) backwards;
+}
+
+.pg-root.is-flown:not(.is-leaving) .cf-bar,
+.pg-root.is-flown:not(.is-leaving) .cf-foot {
+  animation: pg-ui-in 0.5s ease 0.3s backwards;
+}
+
+@keyframes pg-backdrop-in {
+  from {
+    background-color: rgba(12, 12, 11, 0);
+  }
+}
+
+@keyframes pg-ui-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Курсор как у картинок на странице («рука»): у боковых (листают) и у центральной с лупой (клик включает лупу).
+   Пока лупа включена, курсора над картинкой нет совсем; за краем картинки лупа гаснет и курсор возвращается */
+.cf-root.pg-root .cf-slide.is-settled.pg-has-lens {
+  cursor: pointer;
+}
+
+.cf-root.pg-root .cf-slide.is-lens-on,
+.cf-root.pg-root .cf-slide.is-lens-on * {
+  cursor: none !important;
+}
+
+@media (hover: hover) {
+  .pg-root .cf-slide.is-settled.pg-has-lens:hover img {
+    transform: none;
+  }
+}
+
+/* Значок лупы слева снизу */
+.pg-lens-badge {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  color: #20221e;
+  background: rgba(239, 237, 231, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.pg-lens-badge svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* У боковых картинок значок поменьше и приглушён */
+.pg-root .cf-slide:not(.is-active) .pg-lens-badge {
+  opacity: 0.6;
+  transform: scale(0.8);
+}
+
+.pg-root .cf-slide.is-lens-on .pg-lens-badge {
+  color: #efede7;
+  background: var(--color-accent, #8e5b3f);
+}
+
+/* На телефоне и планшете лупы нет (увеличение пальцами): значок не показываем */
+@media (hover: none) {
+  .pg-lens-badge {
+    display: none;
+  }
+}
+
+/* ---------- Подпись, точки и стрелки у точек (стрелки только на узком экране) ---------- */
+.pg-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 94vw;
+}
+
+.pg-nav .cf-dots {
+  min-width: 0;
+}
+
+.pg-nav-arrow {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  color: #efede7;
+  background: rgba(12, 12, 11, 0.45);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.pg-nav-arrow svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.pg-nav-arrow:active {
+  color: var(--color-bg-dark, #20221e);
+  background: #efede7;
+}
+
+/* ---------- Подпись и точки ---------- */
+.pg-foot {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 7rem;
+}
+
+.pg-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  max-width: min(46rem, 90vw);
+  color: rgba(239, 237, 231, 0.85);
+  text-align: center;
+  cursor: default;
+}
+
+.pg-caption-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: #efede7;
+}
+
+.pg-caption-text {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.pg-caption-credit {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(239, 237, 231, 0.55);
+}
+
+/* ---------- Телефон: «карусель с краями» ----------
+   Центральная картинка почти во всю ширину, по бокам видны края соседних. Вертикальные картинки
+   могут быть выше, чем кадр 3:2 (до высоты окна без панелей) */
+@media (max-width: 760px) {
+  .cf-root.pg-root {
+    --cf-w: 84vw;
+    --cf-spread: 0.8;
+    --pg-hmax: calc(100vh - 17rem);
+  }
+
+  @supports (height: 100dvh) {
+    .cf-root.pg-root {
+      --pg-hmax: calc(100dvh - 17rem);
+    }
+  }
+
+  .pg-foot {
+    min-height: 6rem;
+  }
+
+  /* Узкий экран: по бокам картинки стрелкам нет места (они наезжали на картинки), поэтому они внизу, у точек.
+     Касание краёв экрана (зоны .pg-zone) и свайп по-прежнему листают */
+  .pg-zone .pg-arrow {
+    display: none;
+  }
+
+  .pg-nav-arrow {
+    display: grid;
+  }
+
+  .pg-caption-title {
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,189 @@
+/* ==========================================================================
+   Переходы между страницами (View Transitions API)
+   Режимы задаёт utils/navigation.ts через html[data-vt]:
+     grow    картинка проекта вырастает в первый экран страницы;
+     ungrow  обратно: первый экран уменьшается до картинки, с которой открывали проект;
+     switch  переключатель проектов: обложка нового проекта проявляется на месте старой;
+     home    остальное: одна страница мягко растворяется в другой.
+   Принцип: старый слой остаётся непрозрачным, новый проявляется поверх него.
+   Так в середине анимации ничто не становится полупрозрачным, и фон (белый или тёмный) не просвечивает.
+   Если браузер не поддерживает API или включено prefers-reduced-motion, переход мгновенный.
+   ========================================================================== */
+
+/* Фон под анимацией; navigation.ts подставляет цвет секции, из которой растёт картинка */
+::view-transition {
+  background: var(--vt-bg, #20221e);
+}
+
+/* Браузерное смешивание plus-lighter даёт белую вспышку: слои смешиваются обычным образом */
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+}
+
+@keyframes vt-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vt-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes vt-hold     { from { opacity: 1; } to { opacity: 1; } }
+@keyframes vt-hold-off { 0%, 98% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Картинка проекта (общий элемент) ---------- */
+::view-transition-group(project-cover) {
+  z-index: 10;
+  overflow: clip;
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(project-cover),
+::view-transition-new(project-cover) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+/* grow: старая картинка держится, новая проявляется поверх; мягкая тень скрывает края */
+html[data-vt="grow"]::view-transition-group(project-cover) {
+  animation-name: -ua-view-transition-group-anim-project-cover, pp-grow-shadow;
+}
+/* Чёткая большая картинка проявляется сразу: маленькая карточка, растянутая на весь экран, размывается */
+html[data-vt="grow"]::view-transition-old(project-cover) { animation: vt-hold 0.8s linear both; }
+html[data-vt="grow"]::view-transition-new(project-cover) { animation: vt-fade-in 0.3s ease-out both; }
+@keyframes pp-grow-shadow {
+  from { border-radius: 4px; box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.45); }
+  to   { border-radius: 0;   box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+}
+
+/* ungrow: то же в обратную сторону */
+html[data-vt="ungrow"]::view-transition-group(project-cover) {
+  animation-name: -ua-view-transition-group-anim-project-cover, pp-shrink-shadow;
+}
+/* Старая обложка держится, пока картинка уменьшается; карточка проявляется и последние ~30% пути остаётся одна,
+   поэтому в конце картинка встаёт ровно в то, что останется на странице */
+html[data-vt="ungrow"]::view-transition-old(project-cover) { animation: vt-hold-off 0.62s linear both; }
+html[data-vt="ungrow"]::view-transition-new(project-cover) { animation: vt-fade-in 0.45s ease-in-out 0.12s both; }
+@keyframes pp-shrink-shadow {
+  from { border-radius: 0;   box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  to   { border-radius: 4px; box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+}
+
+/* home: картинки нет с одной из сторон, она просто растворяется / проявляется */
+html[data-vt="home"]::view-transition-old(project-cover) { animation: vt-fade-out 0.45s ease-in-out both; }
+html[data-vt="home"]::view-transition-new(project-cover) { animation: vt-fade-in 0.6s ease-in-out 0.1s both; }
+
+/* switch: новая обложка проявляется и чуть «оседает» на месте, сдвиг зависит от стороны */
+html[data-vt="switch"]::view-transition-new(project-cover) {
+  animation: pp-cover-in-next 1s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+html[data-vt="switch"][data-vt-dir="prev"]::view-transition-new(project-cover) {
+  animation-name: pp-cover-in-prev;
+}
+@keyframes pp-cover-in-next {
+  from { opacity: 0; transform: translateX(2.5rem) scale(1.06); }
+  35%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pp-cover-in-prev {
+  from { opacity: 0; transform: translateX(-2.5rem) scale(1.06); }
+  35%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Остальная страница: старая держится, новая проявляется поверх ---------- */
+html[data-vt="grow"]::view-transition-old(root)   { animation: vt-hold 0.9s linear both; }
+html[data-vt="grow"]::view-transition-new(root)   { animation: vt-fade-in 0.4s ease-in-out 0.45s both; }
+html[data-vt="ungrow"]::view-transition-old(root) { animation: vt-hold 0.9s linear both; }
+html[data-vt="ungrow"]::view-transition-new(root) { animation: vt-fade-in 0.45s ease-in-out 0.25s both; }
+html[data-vt="switch"]::view-transition-old(root) { animation: vt-hold 0.7s linear both; }
+html[data-vt="switch"]::view-transition-new(root) { animation: vt-fade-in 0.6s ease-in-out 0.05s both; }
+html[data-vt="home"]::view-transition-old(root)   { animation: vt-hold 0.7s linear both; }
+html[data-vt="home"]::view-transition-new(root)   { animation: vt-fade-in 0.55s ease-in-out both; }
+
+/* ---------- Шапка: отдельный слой поверх всего, не двигается, меняет вид вместе со страницей ---------- */
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { z-index: 20; animation: none; }
+::view-transition-old(site-header),
+::view-transition-new(site-header) { height: 100%; }
+
+/* Старая шапка успевает раствориться до того, как проявится новая: иначе белое меню новой страницы
+   оказывается на светлой плашке старой, а плашка потом резко исчезает */
+html[data-vt="grow"]::view-transition-old(site-header),
+html[data-vt="ungrow"]::view-transition-old(site-header) { animation: vt-fade-out 0.3s ease-in-out both; }
+html[data-vt="grow"]::view-transition-new(site-header)   { animation: vt-fade-in 0.4s ease-in-out 0.5s both; }
+html[data-vt="ungrow"]::view-transition-new(site-header) { animation: vt-fade-in 0.4s ease-in-out 0.4s both; }
+html[data-vt="switch"]::view-transition-old(site-header),
+html[data-vt="home"]::view-transition-old(site-header)   { animation: vt-fade-out 0.25s ease-in-out both; }
+html[data-vt="switch"]::view-transition-new(site-header),
+html[data-vt="home"]::view-transition-new(site-header)   { animation: vt-fade-in 0.4s ease-in-out 0.25s both; }
+
+/* ---------- Затемнение и текст на обложке: отдельные слои над картинкой ---------- */
+/* Без этого они лежат под снимком картинки и пропадают в первый же кадр. Теперь старый текст уходит плавно */
+.pp-cover-shade { view-transition-name: pp-cover-shade; }
+.pp-cover-text { view-transition-name: pp-cover-text; }
+::view-transition-group(pp-cover-shade) { z-index: 11; animation: none; }
+::view-transition-group(pp-cover-text) { z-index: 12; animation: none; }
+::view-transition-old(pp-cover-shade) { animation: vt-fade-out 0.45s ease-in-out both; }
+::view-transition-old(pp-cover-text) { animation: vt-fade-out 0.3s ease-in-out both; }
+::view-transition-new(pp-cover-shade),
+::view-transition-new(pp-cover-text) { animation: none; }
+
+/* Наведение не должно менять размер картинки, пока она снимается для перехода */
+html[data-vt] .project-card a:hover img { transform: none; transition: none; }
+
+/* ---------- Текст первого экрана: появляется после перехода ---------- */
+@keyframes pp-fade-up {
+  from { opacity: 0; transform: translateY(0.9rem); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pp-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.pp-cover-shade { animation: pp-fade 0.7s ease-out 0.05s both; }
+.pp-cover-text > * { animation: pp-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pp-cover-text > :nth-child(1) { animation-delay: 0.1s; }
+.pp-cover-text > :nth-child(2) { animation-delay: 0.2s; }
+.pp-cover-text > :nth-child(3) { animation-delay: 0.3s; }
+
+/* Пока идёт переход, снимок новой страницы делается без текста: он проявится сам, когда переход закончится */
+html[data-vt-new] .pp-cover-shade,
+html[data-vt-new] .pp-cover-text > * {
+  animation: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+  .pp-cover-shade,
+  .pp-cover-text > * { animation: none; }
+}
+
+/* ---------- «Полёт» картинки (utils/navigation.ts: flyGrow / flyBack) ---------- */
+/* Пока картинка летит и новая страница ещё не показана, её текст скрыт: он проявится сам, когда полёт закончится */
+html[data-fly] .pp-page .pp-cover-shade,
+html[data-fly] .pp-page .pp-cover-text > * {
+  animation: none;
+  opacity: 0;
+}
+/* Медленный зум обложки начинается только после полёта, с обычного размера: иначе картинка в конце сдвинулась бы */
+html[data-fly] .pp-page .pp-cover-img {
+  animation: none;
+}
+/* Возврат в главный экран: текст ждёт на паузе (в самом начале, то есть невидимый), пока картинка почти не сядет на место.
+   Атрибут снимает flyBack (utils/navigation.ts), и появление идёт как обычно, со своей задержкой */
+html[data-fly-hold] .hero .hero-reveal,
+html[data-fly-hold] .hero .hero-slide-copy {
+  animation-play-state: paused;
+}
+html[data-fly] .project-card a:hover img {
+  transform: none;
+  transition: none;
+}
+/* Шапка новой страницы (создаётся во время полёта) появляется плавно, а не выскакивает */
+.site-header.is-entering {
+  animation: vt-fade-in 0.7s ease-in-out 0.3s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header.is-entering { animation: none; }
+}

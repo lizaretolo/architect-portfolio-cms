@@ -1,0 +1,2594 @@
+/* Шрифты подключаются в src/main.tsx (пакеты @fontsource, файлы на нашем сайте) */
+@import 'tailwindcss';
+
+/* ==========================================================================
+01. VARIABLES & RESET
+========================================================================== */
+
+:root {
+  --header-h: 5.5rem;
+  --color-bg-primary: #f2f0ea;
+  --color-bg-dark: #20221e;
+  --color-bg-drawer: #181916;
+  --color-text-main: #242621;
+  --color-text-muted: #71736c;
+  --color-accent: #8e5b3f;
+
+  /* У variable-шрифтов @fontsource имя с «Variable» */
+  --font-sans: 'DM Sans Variable', 'Manrope Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', 'Cormorant Variable', Georgia, serif;
+
+  font-family: var(--font-sans);
+  color: var(--color-text-main);
+  background-color: var(--color-bg-primary);
+  font-synthesis: none;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-stretch: normal;
+  outline: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  max-width: 100vw;
+  overflow-x: hidden;
+
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* Этап 5: у body clip вместо hidden. С hidden body становится «контейнером прокрутки», который сам не прокручивается,
+   и position: sticky внутри страницы (раскладка «Sticky text + images») не прилипает. Прокрутку вбок по-прежнему
+   отрезает html (его overflow переходит на окно). Браузеры без clip (Safari до 16) берут hidden, как раньше */
+body {
+  overflow-x: clip;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* ==========================================================================
+02. BASE ELEMENTS & TYPOGRAPHY
+========================================================================== */
+
+h1, h2, h3, h4, p {
+  margin-top: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  /* Blokada zaznaczania */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+
+  /* Blokada przeciągania myszką (Ghost image / Drag & Drop) */
+  -webkit-user-drag: none;
+
+  /* Blokada menu kontekstowego przy długim naciśnięciu na iOS / Android */
+  -webkit-touch-callout: none;
+  
+  /* Blokada niebieskich ramek przy tapnięciu */
+  -webkit-tap-highlight-color: transparent;
+}
+
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-accent);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  color: var(--color-bg-dark);
+}
+
+@keyframes headerFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ==========================================================================
+03. HEADER & NAVIGATION
+========================================================================== */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--header-h);
+  padding: 0 4vw;    
+  background-color: rgba(242, 240, 234, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: headerFade 0.6s ease-out forwards;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content;
+}
+
+.brand > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--color-text-main);
+  border-radius: 50%;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+}
+
+.brand-name {
+  line-height: 1.35;
+  text-transform: uppercase;
+  font-size: 0.63rem;
+  letter-spacing: 0.1em;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 2.5rem;
+}
+
+.end-header {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.languages {
+  display: flex;
+  gap: 0.85rem;
+  padding-right: 1rem;
+}
+
+.lang-btn {
+  background: transparent;
+  border: none;
+  padding: 0 0 4px 0;
+  margin: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-main);
+  position: relative;
+  transition: color 0.25s ease;
+  user-select: none;
+}
+
+.lang-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+}
+
+.lang-btn.is-active {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.lang-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+.lang-btn:hover {
+  color: var(--color-text-muted);
+}
+
+.site-header nav a,
+.languages a {
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.site-header nav a:hover,
+.languages a:hover {
+  color: var(--color-text-muted);
+}
+
+.porozmawiajmy {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid rgba(36, 38, 33, 0.4);
+  padding-bottom: 0.35rem;
+  cursor: pointer;
+  user-select: none;
+  color: #242621;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.porozmawiajmy:hover {
+  color: var(--color-text-muted);
+  border-bottom-color: var(--color-text-muted);
+}
+
+.porozmawiajmy .arrow-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.porozmawiajmy.is-active {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.porozmawiajmy.is-active .arrow-icon {
+  transform: rotate(90deg);
+}
+
+.mobile-dots-btn {
+  display: none;
+  background: transparent;
+  border: 1px solid rgba(36, 38, 33, 0.15);
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 0.45rem 0.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 0;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.mobile-dots-btn:hover {
+  border-color: rgba(36, 38, 33, 0.35);
+  background-color: rgba(36, 38, 33, 0.04);
+}
+
+.mobile-dots-btn .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--color-text-main);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+}
+
+.mobile-dots-btn.is-active {
+  border-color: var(--color-accent);
+}
+
+.mobile-dots-btn.is-active .dot {
+  background-color: var(--color-accent);
+  transform: scale(1.3);
+}
+
+/* ==========================================================================
+04. CONTACT DRAWER & OVERLAY
+========================================================================== */
+
+.contact-overlay {
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  background-color: rgba(36, 38, 33, 0.28);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 90;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+
+.contact-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.contact-drawer {
+  position: fixed;
+  top: var(--header-h);
+  right: 0;
+  bottom: 0;
+  width: clamp(280px, 24vw, 340px);
+  background: rgba(235, 232, 224, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(36, 38, 33, 0.15);
+  border-left: 1px solid rgba(36, 38, 33, 0.1);
+  box-shadow: -12px 18px 40px rgba(36, 38, 33, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.6rem 2rem;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  transform: translateX(100%);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.contact-drawer::-webkit-scrollbar {
+  display: none;
+}
+
+.contact-drawer.is-open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(36, 38, 33, 0.1);
+  flex-shrink: 0;
+}
+
+.drawer-eyebrow {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.drawer-eyebrow .mobile-nav-word {
+  display: none;
+}
+
+.drawer-close-btn {
+  background: rgba(242, 240, 234, 0.8);
+  border: 1px solid rgba(36, 38, 33, 0.18);
+  border-radius: 50%;
+  width: 1.85rem;
+  height: 1.85rem;
+  color: var(--color-text-main);
+  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.drawer-close-btn:hover {
+  background-color: var(--color-text-main);
+  color: var(--color-bg-primary);
+  border-color: var(--color-text-main);
+}
+
+.drawer-mobile-nav {
+  display: none;
+}
+
+.drawer-mobile-nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(36, 38, 33, 0.08);
+  flex-shrink: 0;
+}
+
+.drawer-mobile-nav a span {
+  font-size: 0.65rem;
+  color: var(--color-accent);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.drawer-mobile-nav a em {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-text-main);
+  transition: color 0.2s ease;
+}
+
+.drawer-mobile-nav a:hover em {
+  color: var(--color-accent);
+}
+
+.drawer-divider {
+  display: none;
+}
+
+.drawer-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(36, 38, 33, 0.12);
+  margin-bottom: 1.25rem;
+  flex-shrink: 0;
+}
+
+.drawer-avatar {
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--color-accent);
+  box-shadow: 0 4px 14px rgba(36, 38, 33, 0.12);
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+}
+
+.drawer-author h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 1.6vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  max-width: 13rem;
+}
+
+.drawer-author p {
+  margin: 0.35rem 0 0;
+  font-size: 0.65rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.drawer-contacts-list {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+}
+
+.contact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.contact-label {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #7a7d75;
+  font-weight: 500;
+}
+
+.contact-row a,
+.contact-row p {
+  margin: 0;
+  font-size: clamp(0.78rem, 1vw, 0.92rem);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.25s ease;
+}
+
+.contact-row a:hover {
+  color: var(--color-text-muted);
+}
+
+.drawer-footer {
+  padding-top: 1rem;
+  border-top: 1px solid rgba(36, 38, 33, 0.12);
+  margin-top: 1.25rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.drawer-footer p {
+  margin: 0;
+  font-size: 0.62rem;
+  color: #7c7e77;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+05. HERO SECTION
+========================================================================== */
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  /* Ровно на видимый экран. 100vh на телефонах выше экрана (не считает панель браузера),
+     поэтому для современных браузеров стоит svh. Старые браузеры берут 100vh выше. */
+  height: 100svh;
+  padding: 0 4vw 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.hero-image {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Затемнение картинки. Лежит внутри каждого слайда (.hero-slide::after), а не поверх всех слайдов:
+   название проекта и кнопка «Zobacz projekt» лежат в слое картинки, и общее затемнение сверху делало их тусклыми.
+   Теперь они над затемнением и такие же яркие, как текст слева. Слайд проявляется и уходит вместе со своим затемнением */
+.hero-image::after,
+.hero-slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(20, 21, 18, 0.5) 0%,
+      rgba(20, 21, 18, 0.12) 22%,
+      rgba(20, 21, 18, 0) 45%,
+      rgba(20, 21, 18, 0.28) 75%,
+      rgba(20, 21, 18, 0.6) 100%
+    ),
+    linear-gradient(90deg, rgba(20, 21, 18, 0.38) 0%, rgba(20, 21, 18, 0) 60%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Общее затемнение не рисуем (его вид берёт slide::after выше), иначе картинка была бы затемнена дважды */
+.hero-image::after {
+  display: none;
+}
+
+/* Внутри слайда: над картинкой, но под названием проекта и кнопкой (.hero-slide-meta, z-index 2) */
+.hero-slide::after {
+  z-index: 1;
+}
+
+
+.hero-image figcaption {
+  position: absolute;
+  bottom: 1rem;
+  right: 4vw;
+  z-index: 4;
+  font-size: 0.65rem;
+  opacity: 0.6;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: space-between;
+  padding-top: 6.5rem;
+  pointer-events: none;
+}
+
+.hero-content a,
+.hero-content h1,
+.hero-content p {
+  pointer-events: auto;
+}
+
+.hero-index {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: 2rem;
+  color: #696a64;
+  font-weight: 500;
+  animation: fadeInUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0.2s both;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  margin: auto 0;
+  padding: 2rem 0;
+}
+
+.hero-copy .eyebrow {
+  animation: fadeInUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0.3s both;
+}
+
+.hero-copy h1 {
+  max-width: 52rem;
+  margin: 1.2rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 5.5vw, 6.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  animation: fadeInUp 0.9s cubic-bezier(0.25, 1, 0.5, 1) 0.4s both;
+}
+
+.hero-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-top: 2rem;
+  animation: fadeInUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0.5s both;
+}
+
+.hero-bottom > p {
+  max-width: 26rem;
+  margin-bottom: 0;
+  color: #4a4b46;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.scroll-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 1px solid var(--color-text-main);
+  border-radius: 50%;
+  background-color: rgba(242, 240, 234, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  animation: fadeInUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0.6s both;
+}
+
+.scroll-link:hover {
+  background-color: var(--color-text-main);
+  color: var(--color-bg-primary);
+  transform: translateY(2px);
+}
+
+/* ==========================================================================
+06. PROJECTS SECTION & DRAWERS
+========================================================================== */
+
+.projects-section {
+  background: var(--color-bg-dark);
+  color: #efede7;
+  padding: 8rem 4vw;
+  overflow-x: clip;
+  position: relative;
+}
+
+.section-heading {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: end;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid #494b46;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(4rem, 8vw, 8rem);
+  line-height: 0.8;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  row-gap: 8rem;
+  column-gap: 2rem;
+  padding-top: 5rem;
+}
+
+.project-card {
+  grid-column: span 7;
+  position: relative;
+  will-change: transform, opacity;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+  --drawer-h: 220px;
+}
+
+.project-card-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-media-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.project-media-wrap > a {
+  position: relative;
+  z-index: 10;
+  display: block;
+}
+
+.project-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.45 / 1;
+  min-height: 280px;
+  overflow: hidden;
+  background: #33352f;
+}
+
+/* Раскладка работает для любого количества проектов:
+   чётные карточки справа и ниже, нечётные (кроме первой) слева */
+.project-card:nth-child(even) {
+  grid-column: 8 / 13;
+  margin-top: 9rem;
+}
+
+.project-card:nth-child(odd):not(:first-child) {
+  grid-column: 2 / 8;
+}
+
+.project-card:nth-child(even) .project-image {
+  aspect-ratio: 1 / 1.15;
+}
+
+.project-image,
+.project-media-wrap,
+.drawer-item,
+.drawer-avatar,
+.hero-image {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.project-image img {
+  transition: transform 0.8s ease;
+  /* Слой картинки не перерисовывается в конце анимации,
+     поэтому нет размытия во время увеличения и скачка резкости в конце */
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.project-card a:hover img {
+  transform: scale(1.03);
+}
+
+.project-arrow {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  color: var(--color-bg-dark);
+  background: #efede7;
+  transform: scale(0);
+  transition: transform 0.3s;
+}
+
+.project-card a:hover .project-arrow {
+  transform: scale(1);
+}
+
+.project-image small {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  color: #fff;
+  font-size: 0.5rem;
+  opacity: 0.75;
+}
+
+/* Regular Dropdown Gallery Drawer (Cards 1, 2, 3) */
+.project-gallery-drawer {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--drawer-h, auto);
+  max-height: var(--drawer-max-h, 340px);
+  z-index: 4;
+  padding: 0.75rem;
+  background: var(--color-bg-drawer);
+  border-radius: 0 0 8px 8px;
+  /* Без тени: первая отрисовка большой размытой тени давала основную часть лага
+     при первом открытии шторки (~190 мс с тенью, ~85 мс без, замер) */
+  box-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: visible;
+
+  transform: translateY(-100%);
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease,
+    visibility 0.45s;
+}
+
+/* «Мостики» держат шторку открытой, пока курсор переходит с картинки на шторку и на подпись.
+   Это только узкие полосы над и под шторкой: раньше мостик закрывал её целиком
+   и перехватывал курсор, из-за чего миниатюры не увеличивались при наведении. */
+.project-card:not([data-last="true"]) .project-gallery-drawer::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  height: 24px;
+  left: 0;
+  right: 0;
+  background: transparent;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.project-card:not([data-last="true"]) .project-gallery-drawer::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  height: 32px; /* зона вниз в сторону названия проекта */
+  left: 0;
+  right: 0;
+  background: transparent;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.drawer-inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+/* Миниатюры в шторке. Размер и расстояние между ними считает хук
+   useProjectDrawerLayout: ряды растягиваются на всю ширину шторки,
+   неполный последний ряд центрируется. Пропорции всегда 3:2,
+   как в окне "Adjust image position". */
+.drawer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  column-gap: var(--dr-gap, 0.5rem);
+  row-gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+}
+
+.drawer-item {
+  flex: 0 0 var(--dr-w, calc(33.333% - 0.5rem));
+  width: var(--dr-w, auto);
+  height: var(--dr-h, auto);
+  aspect-ratio: 1.5 / 1;
+  min-width: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #2a2c26;
+}
+
+.drawer-item img {
+  transition: transform 0.3s ease;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.drawer-item:hover img {
+  transform: scale(1.05);
+}
+
+.project-card:hover .project-gallery-drawer,
+.project-gallery-drawer:hover {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.project-card:hover .project-meta {
+  transform: translateY(calc(var(--drawer-h) + 14px));
+}
+
+/* Last Card Drawer (Opens from side) */
+.project-card[data-last="true"] .project-gallery-drawer {
+  top: var(--last-drawer-top, 0px);
+  width: var(--last-drawer-width, 480px);
+  max-width: var(--last-drawer-width, 480px);
+  height: auto;
+  max-height: var(--last-drawer-max-height, 320px);
+  box-sizing: border-box;
+  padding: 0.75rem;
+  background: #181916;
+  border-radius: 8px;
+  box-shadow: none; /* без тени, как у остальных шторок (быстрее первое открытие) */
+  z-index: 50;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  /* ВАЖНО: меняем hidden на visible, чтобы псевдоэлемент-мостик не обрезался! */
+  overflow: visible !important;
+
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.35s;
+}
+
+.project-card[data-last="true"] .project-gallery-drawer::after {
+  content: "";
+  position: absolute;
+  top: -15px;
+  bottom: -15px;
+  pointer-events: auto; /* Гарантирует перехват курсора */
+  background: transparent;
+  z-index: 100;
+}
+
+/* Открытие влево */
+.project-card[data-last-side="to-left"] .project-gallery-drawer {
+  left: auto;
+  right: calc(100% + 1.5rem);
+  transform: translateX(20px);
+}
+
+.project-card[data-last-side="to-left"] .project-gallery-drawer::after {
+  right: -2rem;
+  left: auto;
+  width: 2.5rem; /* Перекрывает зазор в 1.5rem между карточкой и шторкой */
+}
+
+/* Открытие ВПРАВО (когда проект слева): мостик висит СЛЕВА от меню */
+.project-card[data-last-side="to-right"] .project-gallery-drawer {
+  right: auto;
+  left: calc(100% + 1.5rem);
+  transform: translateX(-20px);
+}
+
+.project-card[data-last-side="to-right"] .project-gallery-drawer::after {
+  left: -2rem;
+  right: auto;
+  width: 2.5rem; /* Перекрывает зазор в 1.5rem между карточкой и шторкой */
+}
+
+.project-card[data-last="true"]:hover .project-gallery-drawer,
+.project-card[data-last="true"] .project-gallery-drawer:hover {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0) !important;
+}
+
+.project-card[data-last="true"] .drawer-inner {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.project-card[data-last="true"]:hover .project-meta {
+  transform: none !important;
+}
+
+/* Project Meta Bar */
+.project-meta {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #494b46;
+  margin-top: 0.75rem;
+  will-change: transform;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-card:not([data-last="true"]) .project-meta::before {
+  content: "";
+  position: absolute;
+  top: -25px; /* Перекрывает зазор в 14px снизу шторки */
+  left: 0;
+  right: 0;
+  height: 25px;
+  background: transparent;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.project-meta > span {
+  color: #878a83;
+  font-size: 0.65rem;
+}
+
+.project-meta h3 {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 400;
+  margin-bottom: 0.4rem;
+}
+
+.project-meta p {
+  font-size: 0.65rem;
+  color: #9c9e98;
+  margin-bottom: 0.25rem;
+}
+
+.project-place {
+  text-align: right;
+}
+
+/* ==========================================================================
+07. ABOUT SECTION
+========================================================================== */
+
+.about-section {
+  padding: 10rem 4vw;
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+}
+
+.about-copy h2 {
+  max-width: 72rem;
+  margin: 0 0 5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(3.6rem, 6vw, 6.8rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.about-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+}
+
+.about-details p {
+  max-width: 33rem;
+  color: #686a64;
+  line-height: 1.8;
+  font-size: 0.95rem;
+}
+
+.about-details a {
+  justify-self: end;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid;
+  font-size: 0.8rem;
+}
+
+.about-section .eyebrow,
+.about-copy h2,
+.about-details p,
+.about-details a {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.about-section.is-visible .eyebrow {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.1s;
+}
+
+.about-section.is-visible .about-copy h2 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.2s;
+}
+
+.about-section.is-visible .about-details p {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.35s;
+}
+
+.about-section.is-visible .about-details a {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.45s;
+}
+
+/* ==========================================================================
+08. EXPERIENCE / CV SECTION
+========================================================================== */
+
+.experience-section {
+  padding: 4rem 4vw;
+  background: #d8d3c7;
+}
+
+.cv-layout {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  row-gap: 2rem;
+  column-gap: 2rem;
+  align-items: end;
+}
+
+.cv-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+  color: #686a64;
+  align-self: end;
+  padding-bottom: 0.5rem;
+}
+
+.cv-main-title h2 {
+  margin-bottom: 2rem;
+  font-family: var(--font-serif);
+  font-size: clamp(4rem, 8vw, 8rem);
+  line-height: 0.8;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.line {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-text-main);
+  margin: 0.5rem 0;
+}
+
+.cv-empty-cell {
+  display: block;
+}
+
+.experience-list {
+  width: 100%;
+}
+
+.experience-list > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  padding: 1.75rem 0;
+}
+
+.experience-list > div::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: #aaa69e;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.experience-list span,
+.experience-list p {
+  font-size: 0.75rem;
+  color: #686a64;
+}
+
+.experience-list span,
+.experience-list p,
+.experience-list strong {
+  margin: 0;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.experience-list strong {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--color-text-main);
+}
+
+/* Каждая запись появляется сама, когда до неё доезжает прокрутка (класс is-visible ставит запись) */
+.experience-list > div.is-visible::after {
+  transform: scaleX(1);
+  transition-delay: 0.1s;
+}
+
+.experience-list > div.is-visible span,
+.experience-list > div.is-visible p,
+.experience-list > div.is-visible strong {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.experience-list > div.is-visible span { transition-delay: 0.15s; }
+.experience-list > div.is-visible strong { transition-delay: 0.25s; }
+.experience-list > div.is-visible p { transition-delay: 0.35s; }
+
+/* ==========================================================================
+09. FOOTER
+========================================================================== */
+
+footer {
+  padding: 4.5rem 4vw 2rem;
+  background: var(--color-accent);
+  color: #f3eee7;
+}
+
+footer h2 {
+  margin: 2rem 0 5rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(4rem, 8vw, 8rem);
+  line-height: 0.86;
+}
+
+footer em {
+  color: var(--color-text-main);
+}
+
+.footer-mail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #b18168;
+  border-bottom: 1px solid #b18168;
+  padding: 1.5rem 0;
+  font-size: 1.1rem;
+}
+
+.footer-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  padding-top: 4rem;
+  font-size: 0.65rem;
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+.footer-bottom div {
+  display: flex;
+  gap: 2rem;
+}
+
+/* ==========================================================================
+10. ЗАПРЕТ ВЫДЕЛЕНИЯ И ПЕРЕТАСКИВАНИЯ (USER-SELECT RESTRICTIONS)
+========================================================================== */
+
+/* Header */
+.site-header,
+.brand,
+.brand > span:first-child,
+.brand-name,
+.site-header nav,
+.site-header nav a,
+.languages,
+.languages a,
+.porozmawiajmy,
+.mobile-dots-btn {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Шторка (меню и контакты) */
+.drawer-header,
+.drawer-eyebrow,
+.drawer-close-btn,
+.drawer-mobile-nav,
+.drawer-mobile-nav a,
+.drawer-author h3,
+.drawer-author p,
+.contact-label,
+.drawer-footer,
+.drawer-footer p {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.drawer-avatar,
+.drawer-avatar img {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+}
+
+/* Ссылки и текст контактов остаются выделяемыми для копирования */
+.drawer-contacts-list a,
+.drawer-contacts-list p {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
+/* Hero экран */
+.hero,
+.hero-index,
+.hero-copy .eyebrow,
+.hero-copy h1,
+.hero-bottom > p,
+.scroll-link,
+.hero-image figcaption {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+.hero-image img {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+}
+
+/* Секция проектов */
+.projects-section .section-heading,
+.projects-section .section-heading .eyebrow,
+.projects-section .section-heading h2,
+.project-arrow,
+.project-image small,
+.project-meta,
+.project-meta > span,
+.project-meta h3,
+.project-meta p,
+.project-place,
+.project-place p {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.project-image img,
+.drawer-item img {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+}
+
+/* Секция «O mnie» (включая абзац текста) */
+.about-section .eyebrow,
+.about-copy h2,
+.about-details p,
+.about-details a {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Секция CV / Doświadczenie (включая крупную надпись CV) */
+.cv-layout .cv-label,
+.cv-layout .cv-main-title,
+.cv-layout .cv-main-title h2,
+.cv-main-title,
+.cv-main-title h2,
+.experience-list span,
+.experience-list strong,
+.experience-list p {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Footer */
+footer .eyebrow,
+footer h2,
+.footer-bottom,
+.footer-bottom p,
+.footer-bottom a,
+.footer-bottom div a {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ==========================================================================
+11. RESPONSIVE MEDIA QUERIES (<= 900px)
+========================================================================== */
+
+@media (max-width: 900px) {
+
+  .site-header nav,
+  .porozmawiajmy {
+    display: none !important;
+  }
+
+  .mobile-dots-btn {
+    display: inline-flex !important;
+  }
+
+  .drawer-header {
+    margin-bottom: 0;
+  }
+
+  .drawer-eyebrow .mobile-nav-word {
+    display: inline !important;
+  }
+
+  .drawer-mobile-nav {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 1.25rem;
+  }
+
+  .drawer-divider {
+    display: block !important;
+    width: 100%;
+    height: 1px;
+    background-color: rgba(36, 38, 33, 0.12);
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .contact-drawer {
+    width: clamp(280px, 84vw, 340px);
+    padding: 1.25rem 1.4rem 2.5rem;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .drawer-profile {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 0.9rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(36, 38, 33, 0.1);
+  }
+
+  .drawer-avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 0;
+  }
+
+  .drawer-author h3 {
+    font-size: 1.2rem;
+    line-height: 1.15;
+  }
+
+  .drawer-author p {
+    font-size: 0.62rem;
+  }
+
+  /* Hero */
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 70vh;
+    padding-top: 2rem;
+  }
+
+  .hero-index {
+    grid-column: auto;
+  }
+
+  .hero-copy {
+    padding-top: 2rem;
+  }
+
+  .hero h1 {
+    margin: 1.5rem 0 3rem;
+  }
+
+  .hero-image {
+    min-height: 0;
+  }
+
+  /* Projects */
+  .projects-section {
+    padding-top: 6rem;
+  }
+
+  .section-heading {
+    grid-template-columns: 1fr auto;
+  }
+
+  .section-heading h2 {
+    grid-row: 2;
+    margin-top: 2rem;
+  }
+
+  .project-grid {
+    display: block;
+  }
+
+  .project-card,
+  .project-card:nth-child(even),
+  .project-card:nth-child(odd):not(:first-child) {
+    margin: 0 0 5.5rem;
+  }
+
+  .project-card:nth-child(even) .project-image {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .project-meta {
+    grid-template-columns: 2rem 1fr;
+  }
+
+  .project-place,
+  .project-gallery-drawer {
+    display: none !important;
+  }
+
+  .project-card:hover .project-meta {
+    transform: none !important;
+  }
+
+  /* About */
+  .about-section {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding: 7rem 4vw;
+  }
+
+  .about-details {
+    grid-template-columns: 1fr;
+  }
+
+  .about-details a {
+    justify-self: start;
+  }
+
+  /* Experience / CV */
+  .experience-section {
+    padding: 5rem 4vw 4rem;
+  }
+
+  .cv-layout {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding-top: 0;
+  }
+
+  .cv-empty-cell {
+    display: none !important;
+  }
+
+  .cv-layout .cv-label:not(:first-child) {
+    margin-top: 2.5rem;
+  }
+
+  .cv-layout .cv-main-title + .cv-label {
+    margin-top: 0;
+  }
+
+  .experience-list > div {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    padding: 1.25rem 0;
+  }
+
+  /* Footer */
+  .footer-bottom {
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+  }
+
+  .footer-bottom div {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Языки проекта под названием ---------- */
+.project-meta .project-langs {
+  margin: 0.45rem 0 0;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: #878a83;
+}
+
+
+/* ---------- Раскладки миниатюр (выбираются в редакторе проекта) ---------- */
+/* Equal spacing: отступ до краёв шторки равен расстоянию между миниатюрами */
+.project-card[data-gallery-layout="even"] .project-gallery-drawer {
+  padding-left: var(--dr-edge, 0.75rem);
+  padding-right: var(--dr-edge, 0.75rem);
+}
+
+/* Stretch: миниатюры растягиваются на всю ширину шторки, высота остаётся прежней */
+.project-card[data-gallery-layout="fill"] .drawer-item {
+  flex: 1 1 calc((100% - (var(--dr-cols, 3) - 1) * var(--dr-gap, 8px)) / var(--dr-cols, 3) - 0.5px);
+  width: auto;
+  aspect-ratio: auto;
+}
+
+
+/* ---------- Переход по меню ----------
+   Разделы останавливаются ниже шапки, чтобы она не закрывала их начало.
+   Главный экран (#top) не затрагивается: он всегда прокручивается в самый верх. */
+.projects-section,
+.about-section,
+.experience-section {
+  scroll-margin-top: var(--header-h, 5.5rem);
+}
+
+
+/* ---------- Футер ----------
+   Надпись над заголовком была цвета фона футера и не читалась */
+footer .eyebrow {
+  color: rgba(243, 238, 231, 0.78);
+}
+
+/* Почта без ссылки: выглядит так же, но не кликается */
+.footer-mail--static {
+  cursor: default;
+}
+
+
+/* Низкие экраны (телефон на боку, маленькие окна): главный экран остаётся ровно в экран */
+@media (max-height: 560px) {
+  .hero-content {
+    padding-top: 5rem;
+  }
+
+  .hero {
+    padding-bottom: 1.5rem;
+  }
+}
+
+
+/* ---------- Ссылка на сайт со старыми проектами ----------
+   Приглушённый цвет на тёмном фоне секции (как нумерация проектов): заметна, но не выделяется */
+.project-grid {
+  position: relative;
+}
+
+.projects-more {
+  margin-top: 3rem;
+}
+
+/* Чётное число проектов: ссылка внизу слева, в пустом месте рядом с последней карточкой */
+.projects-more--beside {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin-top: 0;
+  max-width: 48%;
+}
+
+/* Два проекта: ссылка справа под второй карточкой */
+@media (min-width: 901px) {
+  .projects-more--right {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2rem;
+  }
+}
+
+.projects-more-link {
+  display: inline-block;
+  color: #878a83;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.projects-more-link:hover,
+.projects-more-link:focus-visible {
+  color: #b9bbb5;
+  border-bottom-color: currentColor;
+}
+
+@media (max-width: 900px) {
+  /* На телефоне карточки идут друг под другом: ссылка просто после последней (у карточек уже есть отступ снизу) */
+  .projects-more,
+  .projects-more--beside {
+    position: static;
+    max-width: none;
+    margin-top: -3rem;
+  }
+}
+
+
+/* ---------- Украинский язык: шрифты с кириллицей ----------
+   В Instrument Serif и DM Sans нет кириллицы, поэтому браузер подставлял Georgia и системный шрифт.
+   Теперь кириллица берётся из Cormorant и Manrope (запасные шрифты в --font-serif и --font-sans),
+   а латиница и цифры остаются прежними, так что у польской и английской версий ничего не меняется.
+   Cormorant тоньше Instrument Serif, поэтому у заголовков на украинском вес 500. */
+html:lang(uk) .brand > span:first-child,
+html:lang(uk) .drawer-mobile-nav a em,
+html:lang(uk) .drawer-author h3,
+html:lang(uk) .hero-copy h1,
+html:lang(uk) .section-heading h2,
+html:lang(uk) .project-meta h3,
+html:lang(uk) .about-copy h2,
+html:lang(uk) .cv-main-title h2,
+html:lang(uk) .experience-list strong,
+html:lang(uk) footer h2 {
+  font-weight: 500;
+}
+
+
+/* ---------- Кнопка «View more» под сеткой проектов ---------- */
+.projects-loadmore {
+  display: flex;
+  justify-content: center;
+  padding-top: 6rem;
+}
+
+.projects-loadmore-btn {
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #efede7;
+  background: transparent;
+  border: 1px solid rgba(239, 237, 231, 0.45);
+  padding: 1rem 2.4rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.projects-loadmore-btn:hover,
+.projects-loadmore-btn:focus-visible {
+  background: rgba(239, 237, 231, 0.08);
+  border-color: #efede7;
+}
+
+@media (max-width: 900px) {
+  /* У последней карточки на телефоне уже есть отступ снизу */
+  .projects-loadmore {
+    padding-top: 0;
+  }
+}
+
+
+/* ---------- Выделение текста ----------
+   Цвет выделения подобран под каждый фон, чтобы он нигде не сливался с ним:
+   на светном фоне тёмно-оливковый, на тёмных секциях тёплый песочный, на коричневом футере кремовый */
+::selection {
+  background: #3f4d3a;
+  color: #f6f3ec;
+}
+
+.projects-section::selection,
+.projects-section ::selection,
+.project-gallery-drawer::selection,
+.project-gallery-drawer ::selection {
+  background: #e3c9a8;
+  color: #181916;
+}
+
+footer::selection,
+footer ::selection {
+  background: #f3eee7;
+  color: #4a2c19;
+}
+
+
+/* ==========================================================================
+11. ПРОЗРАЧНЫЙ ХЕДЕР
+   Вверху страницы хедер прозрачный и светлый (лежит на картинке),
+   после небольшой прокрутки (класс is-solid) становится сплошным и тёмным, как раньше.
+========================================================================== */
+
+/* Сплошной фон с размытием лежит в отдельном слое ::before и проявляется прозрачностью (opacity).
+   Раньше плавно анимировалось само размытие (transition на backdrop-filter): браузер 0,45 с перерисовывал полосу
+   под шапкой на каждом кадре, и в начале прокрутки были рывки по 75–116 мс (замер в Chrome, главная и страница проекта).
+   Анимация opacity дешёвая, а вид тот же. */
+.site-header {
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: box-shadow 0.45s ease;
+}
+
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* под содержимым шапки (шапка fixed с z-index: свой слой) */
+  background-color: rgba(242, 240, 234, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.site-header.is-solid::before {
+  opacity: 1;
+}
+
+.site-header.is-solid {
+  box-shadow: 0 1px 0 rgba(36, 38, 33, 0.08);
+}
+
+.site-header .brand,
+.site-header nav a,
+.site-header .lang-btn,
+.site-header .porozmawiajmy,
+.site-header .brand > span:first-child,
+.site-header .mobile-dots-btn,
+.site-header .mobile-dots-btn .dot {
+  transition:
+    color 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.site-header:not(.is-solid) .brand,
+.site-header:not(.is-solid) nav a,
+.site-header:not(.is-solid) .lang-btn,
+.site-header:not(.is-solid) .lang-btn.is-active,
+.site-header:not(.is-solid) .porozmawiajmy {
+  color: #fff;
+}
+
+.site-header:not(.is-solid) .brand > span:first-child {
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.site-header:not(.is-solid) nav a:hover,
+.site-header:not(.is-solid) .lang-btn:hover,
+.site-header:not(.is-solid) .porozmawiajmy:hover {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.site-header:not(.is-solid) .lang-btn::after {
+  background-color: #fff;
+}
+
+.site-header:not(.is-solid) .porozmawiajmy {
+  border-bottom-color: rgba(255, 255, 255, 0.55);
+}
+
+.site-header:not(.is-solid) .mobile-dots-btn {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.site-header:not(.is-solid) .mobile-dots-btn .dot {
+  background-color: #fff;
+}
+
+/* ==========================================================================
+12. СЛАЙДЕР ГЛАВНОГО ЭКРАНА
+========================================================================== */
+
+.hero {
+  --hero-slide-zoom: 1.1;    /* насколько картинка увеличена в начале появления и в конце исчезновения */
+  --hero-slide-ms: 17000ms;  /* как SLIDE_MS в Hero.tsx */
+  --hero-zoom-ms: 18000ms;   /* один полный круг зума: приближение и отдаление */
+  --hero-fade-ms: 500ms;     /* длительность смены картинки (0.4–0.5s, ease-in-out) */
+  --hero-line: #e0a981;
+}
+
+/* Смена картинки: fade + scale. Каждая смена создаёт новый слой (position: absolute, слои лежат друг на друге).
+   Новый слой стартует прозрачным и ПРИБЛИЖЕННЫМ (как будто он большой и стоит за экраном) и плавно
+   уменьшается до scale 1, одновременно проявляясь до opacity 1. Края картинки при этом всё время за границами
+   экрана (его обрезает .hero), поэтому не видно, как она «встаёт» в кадр.
+   Предыдущая картинка делает обратное: увеличивается и растворяется (класс is-leaving).
+   Нижний слой убирается, когда верхний полностью проявился */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: heroSlideIn var(--hero-fade-ms) ease-in-out both;
+  /* Слой остаётся в своём слое и после перехода: название проекта на картинке не меняет чёткость в конце */
+  will-change: transform, opacity;
+}
+
+/* Самая первая картинка при загрузке страницы только проявляется, без масштаба */
+.hero-slide.is-first {
+  animation-name: heroFadeOnly;
+  animation-duration: 1.2s;
+}
+
+@keyframes heroSlideIn {
+  from { opacity: 0; transform: scale(var(--hero-slide-zoom)); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Уходящая картинка: увеличивается и растворяется до полной невидимости (после is-first, чтобы перекрыть его) */
+.hero-slide.is-leaving {
+  animation-name: heroSlideOut;
+  animation-duration: var(--hero-fade-ms);
+}
+
+@keyframes heroSlideOut {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(var(--hero-slide-zoom)); }
+}
+
+@keyframes heroFadeOnly {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.hero-slide img {
+  pointer-events: none;
+  filter: saturate(0.65);
+  will-change: transform;
+  backface-visibility: hidden;
+  /* Медленный зум туда и обратно, пока слайд на экране. Повторяется бесконечно: приблизила, отдалила и снова сначала
+     (кадры 0% и 100% одинаковые, поэтому на стыке круга нет скачка). Слой не меняется до конца, поэтому анимация не обрывается */
+  animation: heroZoom var(--hero-zoom-ms) ease-in-out infinite both;
+}
+
+@keyframes heroZoom {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+
+.hero-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hero-index,
+.hero-copy .eyebrow {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Текстовый блок стоит слева по центру экрана и чуть ближе к левому краю */
+.hero-copy {
+  display: grid;
+  margin: auto 0 auto -1.6vw;
+  padding: 0;
+}
+
+/* Видимый текст и невидимые «размеры» лежат в одной ячейке сетки: высота блока всегда равна самому высокому слайду */
+.hero-slide-copy,
+.hero-copy-sizer {
+  grid-area: 1 / 1;
+}
+
+.hero-copy-sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hero-copy-sizer .hero-reveal {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+/* Прежний текст при смене слайда мягко растворяется, а не пропадает резко */
+.hero-slide-copy.is-out {
+  pointer-events: none;
+  animation: heroTextOut 0.4s ease-in-out both;
+}
+
+@keyframes heroTextOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* Появление: проявление + плавное отдаление, по очереди сверху вниз (--i — порядковый номер) */
+.hero-reveal {
+  opacity: 0;
+  transform-origin: left center;
+  animation: heroReveal 0.9s cubic-bezier(0.25, 1, 0.5, 1) both;
+  animation-delay: calc(0.3s + var(--i, 0) * 0.15s);
+}
+
+/* Резкость в конце появления. Пока идёт анимация прозрачности и сдвига, браузер выносит элемент в отдельный слой,
+   а когда она кончается, слой убирает и перерисовывает текст заново. Из-за этого в самом конце буквы
+   и кнопка «Zobacz projekt» резко «щёлкали» (менялась чёткость). will-change держит эти элементы в своём слое
+   всегда, поэтому текст рисуется одинаково до, во время и после анимации.
+   Только у видимого текста, а не у невидимых копий-«размеров»: их десятки, и слои им не нужны */
+.hero-slide-copy .hero-reveal,
+.hero-slide-meta .hero-reveal,
+.hero-project-link,
+.hero-project-link-icon {
+  will-change: transform, opacity;
+}
+
+/* Только прозрачность и лёгкий подъём. Масштаб здесь не используется: при масштабировании текст растеризуется
+   в другом размере, и в конце анимации шрифт резко «щёлкал» (менялась чёткость). Подъём этого не вызывает */
+@keyframes heroReveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-slide-copy {
+  margin-top: 0;
+}
+
+/* Метка направления (одна на слайд): тонкая капсула с акцентной точкой */
+.hero-slide-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1.5rem;
+  padding: 0.5rem 1.05rem 0.5rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  pointer-events: auto;
+}
+
+.hero-slide-tag::before {
+  content: "";
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: var(--hero-line);
+  box-shadow: 0 0 0.6rem var(--hero-line);
+}
+
+/* Название проекта и кнопка справа сверху. Лежат внутри слоя картинки и двигаются вместе с ней */
+.hero-slide-meta {
+  position: absolute;
+  top: 21%;
+  right: 4vw;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.4rem;
+  pointer-events: none;
+}
+
+/* В админке справа сверху стоят кнопки редактирования, поэтому блок опущен ниже них */
+.hero.is-admin .hero-slide-meta {
+  top: 15rem;
+}
+
+.hero-project-text {
+  max-width: 13ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 1.7vw, 2rem);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 20px rgba(20, 21, 18, 0.35);
+}
+
+html:lang(uk) .hero-project-text {
+  font-weight: 400;
+}
+
+/* Кнопка перехода к проекту: той же формы, что метка слева, но спокойнее. Тонкая капсула и круглая стрелка */
+.hero-project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.35rem 0.4rem 0.35rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  /* как у метки слева (.hero-slide-tag) */
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: none;
+  pointer-events: auto;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+  /* Появление после названия проекта: плавно всплывает снизу, круглая стрелка докручивается следом */
+  animation: heroLinkIn 0.8s cubic-bezier(0.25, 1, 0.5, 1) calc(0.3s + 8 * 0.15s + 0.1s) backwards;
+}
+
+@keyframes heroLinkIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroIconIn {
+  from { opacity: 0; transform: scale(0.4) rotate(-90deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.hero-project-link-icon {
+  animation: heroIconIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.3s + 8 * 0.15s + 0.3s) backwards;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--hero-line);
+  border-radius: 50%;
+  color: var(--hero-line);
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-project-link-icon svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.hero-project-link:hover,
+.hero-project-link:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #fff;
+}
+
+.hero-project-link:hover .hero-project-link-icon,
+.hero-project-link:focus-visible .hero-project-link-icon {
+  background: var(--hero-line);
+  color: #1a1b18;
+  transform: translateX(2px);
+}
+
+.hero-slide-title {
+  max-width: 17ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 4.6vw, 5.2rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(20, 21, 18, 0.25);
+  pointer-events: auto;
+}
+
+html:lang(uk) .hero-slide-title {
+  font-weight: 500;
+}
+
+/* Линия под главной надписью. Она не проявляется, а вытягивается */
+.hero-line {
+  display: block;
+  width: clamp(6rem, 13vw, 13rem);
+  height: 2px;
+  margin: 1.5rem 0 1.4rem;
+  background: var(--hero-line);
+}
+
+.hero-reveal--line {
+  transform: none;
+  animation-name: heroLine;
+  animation-duration: 1.2s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.hero[data-dir="prev"] .hero-reveal--line {
+  transform-origin: right center;
+}
+
+@keyframes heroLine {
+  from { opacity: 1; transform: scaleX(0); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+
+.hero-slide-desc {
+  max-width: 34rem;
+  margin: 0;
+  font-size: clamp(0.95rem, 1.15vw, 1.1rem);
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  pointer-events: auto;
+}
+
+/* Три блока с иконками */
+.hero-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 11rem));
+  gap: 1.5rem 2rem;
+  margin: 2.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-feature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.hero-feature strong {
+  font-weight: 500;
+  font-size: 0.84rem;
+  color: #fff;
+}
+
+.hero-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-bottom: 0.3rem;
+  color: var(--hero-line);
+}
+
+.hero-feature-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Стрелки по краям, точки по центру, всё внизу посередине */
+.hero-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.9rem;
+  z-index: 6;
+  width: min(28rem, 86vw);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: auto;
+  animation: fadeInUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0.9s both;
+}
+
+/* В админке снизу лежит панель редактирования, поэтому стрелки и точки приподняты */
+.hero.is-admin .hero-controls {
+  bottom: 5.4rem;
+}
+
+.hero-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.hero-arrow svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.hero-arrow--prev svg {
+  transform: scaleX(-1);
+}
+
+/* Белая подсветка: при наведении мыши (только у устройств, где есть настоящий hover) и пока кнопка нажата.
+   На телефоне :hover «залипает» после касания и стрелка оставалась белой навсегда, поэтому для него только :active */
+@media (hover: hover) {
+  .hero-arrow:hover {
+    background: #fff;
+    color: var(--color-text-main);
+    border-color: #fff;
+  }
+}
+
+.hero-arrow:active {
+  background: #fff;
+  color: var(--color-text-main);
+  border-color: #fff;
+}
+
+.hero-arrow {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-dots {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.hero-dot {
+  position: relative;
+  width: 0.6rem;
+  height: 0.6rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: background-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Увеличенная зона нажатия, чтобы в маленькую точку было легко попасть */
+.hero-dot::before {
+  content: "";
+  position: absolute;
+  inset: -0.7rem -0.5rem;
+}
+
+.hero-dot:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.hero-dot.is-active {
+  background: #fff;
+  transform: scale(1.3);
+}
+
+@media (max-width: 900px) {
+  .hero-slide-meta {
+    top: 5.6rem;
+    align-items: flex-end;
+    gap: 0.9rem;
+  }
+
+  .hero.is-admin .hero-slide-meta {
+    top: 15rem;
+  }
+
+  .hero-project-text {
+    max-width: 11ch;
+    font-size: 0.95rem;
+    text-align: right;
+  }
+
+  .hero-project-link {
+    gap: 0.6rem;
+    padding: 0.25rem 0.3rem 0.25rem 0.85rem;
+    font-size: 0.58rem;
+  }
+
+  .hero-project-link-icon {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .hero-slide-tag {
+    margin-bottom: 1.1rem;
+    font-size: 0.6rem;
+  }
+
+  .hero-copy {
+    margin: auto 0 4.5rem 0;
+  }
+
+  .hero-slide-title {
+    max-width: 14ch;
+    font-size: clamp(2rem, 9vw, 3.2rem);
+  }
+
+  .hero-line {
+    margin: 1.1rem 0 1rem;
+  }
+
+  .hero-slide-desc {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .hero-features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+  }
+
+  .hero-feature {
+    font-size: 0.64rem;
+  }
+
+  .hero-feature strong {
+    font-size: 0.72rem;
+  }
+
+  .hero-feature-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  /* Кнопки чуть выше, а подпись автора фото (figcaption) под ними, у правого края ряда кнопок.
+     Раньше подпись стояла у самого низа справа и заезжала на правую стрелку */
+  .hero-controls {
+    bottom: 2.1rem;
+  }
+
+  .hero-image figcaption {
+    bottom: 0.55rem;
+    right: max(4vw, calc(50% - min(28rem, 86vw) / 2));
+    line-height: 1.2;
+  }
+
+  .hero.is-admin .hero-controls {
+    bottom: 7rem;
+  }
+
+  .hero-dots {
+    gap: 1.1rem;
+  }
+}
+
+/* Низкие экраны: прячем пояснения под иконками и сжимаем отступы, чтобы всё помещалось в один экран */
+@media (max-height: 700px) {
+  .hero-feature > span:last-child {
+    display: none;
+  }
+
+  .hero-copy {
+    margin-bottom: 4.5rem;
+  }
+
+  .hero-features {
+    margin-top: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide,
+  .hero-slide.is-leaving,
+  .hero-slide-copy.is-out {
+    animation-duration: 0.01ms;
+  }
+
+  .hero-reveal,
+  .hero-project-link,
+  .hero-project-link-icon {
+    animation-duration: 0.01ms;
+    animation-delay: 0s;
+  }
+
+  .hero-slide img {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+13. HEADER НА ТЕЛЕФОНЕ: больше воздуха между именем и языками
+========================================================================== */
+
+@media (max-width: 900px) {
+  .site-header {
+    gap: 1.4rem;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 0.7rem;
+  }
+
+  .brand > span:first-child {
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .brand-name {
+    font-size: 0.58rem;
+    letter-spacing: 0.07em;
+  }
+
+  .end-header {
+    flex-shrink: 0;
+    gap: 0.35rem;
+  }
+
+  .languages {
+    gap: 0.65rem;
+    padding-right: 0.35rem;
+  }
+}
+
+/* ==========================================================================
+14. ССЫЛКИ БЕЗ ПОДСКАЗКИ БРАУЗЕРА
+   У SiteLink нет атрибута href, поэтому браузер не показывает адрес внизу слева.
+========================================================================== */
+
+a[data-href] {
+  cursor: pointer;
+}
+
+/* Вкладка скрыта: все анимации главного экрана замирают и продолжаются с того же места после возвращения */
+.hero.is-paused *,
+.hero.is-paused *::before,
+.hero.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+

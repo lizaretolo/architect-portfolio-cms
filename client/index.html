@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aleksandra Kowalska — portfolio</title>
+    <!-- Пустой значок до загрузки данных: иначе браузер сам просит /favicon.ico и получает 404.
+         Настоящий значок из настроек сайта ставит src/utils/site.ts (applySite) в этот же <link> -->
+    <link rel="icon" href="data:," />
+    <!-- Шрифты лежат на нашем сайте: подключаются в src/main.tsx (пакеты @fontsource), к Google сайт не обращается -->
+    <!--
+      Страница загрузки («чертёж»). Видна сразу, ещё до загрузки скриптов, поэтому стили здесь, а не в CSS-файлах.
+      Убирает её src/site/loader.ts (hideLoader). Рисунок повторяет BUILDING в src/components/status/Blueprint.tsx.
+    -->
+    <style>
+      #site-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: grid;
+        place-items: center;
+        background: #f2f0ea;
+        color: #242621;
+        box-shadow: 0 2.5rem 4rem -1rem rgba(32, 34, 30, 0);
+        transition:
+          transform 0.95s cubic-bezier(0.76, 0, 0.24, 1),
+          box-shadow 0.95s ease,
+          opacity 0.3s ease;
+      }
+      #site-loader .sl-inner {
+        display: grid;
+        justify-items: center;
+        gap: 1.6rem;
+        opacity: 0;
+        animation: sl-in 0.6s ease 0.3s forwards;
+        transition: opacity 0.35s ease, transform 0.95s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      #site-loader svg {
+        width: min(17rem, 64vw);
+        height: auto;
+        overflow: visible;
+      }
+      #site-loader .sl-l,
+      #site-loader .sl-a {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        animation: sl-draw 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        animation-delay: calc(0.3s + var(--d, 0) * 0.11s);
+      }
+      #site-loader .sl-a {
+        stroke: #8e5b3f;
+        stroke-width: 0.7;
+      }
+      #site-loader .sl-name {
+        min-height: 1.2em;
+        font-family: 'Instrument Serif', 'Cormorant Variable', Georgia, serif;
+        font-size: 1.6rem;
+        letter-spacing: 0.32em;
+        margin-right: -0.32em;
+        color: #71736c;
+        opacity: 0;
+        animation: sl-in 1s ease 1.1s forwards;
+      }
+      @keyframes sl-in {
+        to { opacity: 1; }
+      }
+      /* Линия рисуется, держится и «стирается» в ту же сторону, потом всё сначала */
+      @keyframes sl-draw {
+        0% { stroke-dashoffset: 1; }
+        42% { stroke-dashoffset: 0; }
+        74% { stroke-dashoffset: 0; }
+        96%, 100% { stroke-dashoffset: -1; }
+      }
+      /* Уход: лист уезжает вверх, как калька со стола */
+      #site-loader.is-leaving {
+        transform: translateY(-100%);
+        box-shadow: 0 2.5rem 4rem -1rem rgba(32, 34, 30, 0.28);
+        pointer-events: none;
+      }
+      #site-loader.is-leaving .sl-inner {
+        opacity: 0;
+        transform: translateY(-12vh);
+      }
+      /* Всё пришло быстрее, чем начался рисунок: просто растворяемся */
+      #site-loader.is-quick {
+        opacity: 0;
+        transition-duration: 0.25s;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #site-loader .sl-l,
+        #site-loader .sl-a {
+          animation: none;
+          stroke-dashoffset: 0;
+        }
+        #site-loader .sl-inner {
+          animation-duration: 0.4s;
+        }
+        #site-loader.is-leaving {
+          transform: none;
+          opacity: 0;
+          transition: opacity 0.45s ease;
+        }
+        #site-loader.is-leaving .sl-inner {
+          transform: none;
+        }
+      }
+    </style>
+    <meta name="description" content="Aleksandra Kowalska — portfolio architektury: projekty, doświadczenie i kontakt." />
+  </head>
+  <body>
+    <div id="site-loader" role="status" aria-live="polite">
+      <div class="sl-inner">
+        <svg viewBox="0 0 240 160" aria-hidden="true">
+          <path class="sl-a" style="--d: 0" pathLength="1" d="M50 18 V150" />
+          <path class="sl-a" style="--d: 0.5" pathLength="1" d="M190 18 V150" />
+          <path class="sl-l" style="--d: 1" pathLength="1" d="M8 140 H232" />
+          <path class="sl-l" style="--d: 2" pathLength="1" d="M50 140 V64 H190 V140" />
+          <path class="sl-l" style="--d: 3" pathLength="1" d="M38 64 H202" />
+          <path class="sl-l" style="--d: 4" pathLength="1" d="M92 64 V34 H168 V64" />
+          <path class="sl-l" style="--d: 4.5" pathLength="1" d="M84 34 H176" />
+          <path class="sl-l" style="--d: 5" pathLength="1" d="M64 82 H176 V120 H64 Z" />
+          <path class="sl-l" style="--d: 6" pathLength="1" d="M92 82 V120 M120 82 V120 M148 82 V120" />
+          <path class="sl-l" style="--d: 6.5" pathLength="1" d="M108 44 H152 V56 H108 Z" />
+          <path class="sl-a" style="--d: 7" pathLength="1" d="M44 152 L56 146 M50 149 H190 M184 152 L196 146" />
+        </svg>
+        <span class="sl-name"></span>
+      </div>
+    </div>
+    <script>
+      // Админке и входу загрузочная страница не нужна. Инициалы — с прошлого визита (их запоминает loader.ts)
+      (function () {
+        var el = document.getElementById('site-loader')
+        if (!el) return
+        if (/^\/(admin|login)(\/|$)/.test(location.pathname)) {
+          el.parentNode.removeChild(el)
+          return
+        }
+        document.documentElement.setAttribute('data-site-loading', '')
+        try {
+          var n = localStorage.getItem('site:initials')
+          if (n) el.querySelector('.sl-name').textContent = n
+        } catch (e) {}
+      })()
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

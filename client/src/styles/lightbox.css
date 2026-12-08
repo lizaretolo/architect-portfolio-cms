@@ -1,0 +1,474 @@
+/* ==========================================================================
+   Полноэкранная карусель проекта (Cover Flow)
+   ========================================================================== */
+
+/* Миниатюры в шторке кликаются: курсор-«рука», как у открывающегося элемента */
+.drawer-item {
+  cursor: pointer;
+}
+
+.cf-root {
+  /* Ширина центральной картинки (пропорции 3:2): большая, но не шире экрана и не выше окна */
+  --cf-w: min(64vw, calc((100vh - 15rem) * 1.5), 1300px);
+  /* Насколько боковые картинки разведены в стороны (доля от ширины центральной) */
+  --cf-spread: 0.84;
+
+  position: fixed;
+  inset: 0;
+  z-index: 80; /* ниже шапки (100), затемнения меню (90) и самого меню-бургера */
+  display: grid;
+  padding-top: var(--header-h, 5.5rem); /* шапка остаётся видимой, название и крестик идут под ней */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: rgba(12, 12, 11, 0.95);
+  overscroll-behavior: contain;
+  touch-action: none; /* свайп обрабатываем сами, страница под окном не едет */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: cf-fade-in 0.35s ease backwards;
+}
+
+/* touch-action не передаётся внутрь элементов с overflow (сам .cf-root, рамки .cf-slide): Chrome на Android
+   считал свайп по картинке прокруткой, после отпускания шла невидимая «инерция» 2–3 с, и первое касание
+   в это время только останавливало её (крестик и стрелки приходилось нажимать дважды). Поэтому — всем внутри */
+.cf-root * {
+  touch-action: none;
+}
+
+@supports (height: 100dvh) {
+  .cf-root {
+    --cf-w: min(64vw, calc((100dvh - 15rem) * 1.5), 1300px);
+  }
+}
+
+/* ---------- Шапка и меню-бургер поверх окна ---------- */
+/* Шапка становится непрозрачной: на тёмном фоне полупрозрачная выглядела бы грязно-бежевой */
+.site-header {
+  transition: background-color 0.6s ease;
+}
+
+body.cf-lightbox-open .site-header {
+  background-color: rgb(242, 240, 234);
+}
+
+/* Меню-бургер размывает всё под собой, в том числе окно, но не затемняет его второй раз */
+body.cf-lightbox-open .contact-overlay {
+  background-color: transparent;
+}
+
+/* ---------- Открытие и закрытие ---------- */
+@keyframes cf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cf-stage-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(14px);
+  }
+}
+
+@keyframes cf-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cf-stage-out {
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(14px);
+  }
+}
+
+@keyframes cf-ui-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes cf-foot-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.cf-root.is-leaving {
+  pointer-events: none;
+  animation: cf-out 0.42s ease forwards;
+}
+
+.cf-root.is-leaving .cf-stage {
+  animation: cf-stage-out 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.cf-root.is-leaving .cf-bar {
+  animation: cf-ui-out 0.3s ease forwards;
+}
+
+.cf-root.is-leaving .cf-foot {
+  animation: cf-foot-out 0.3s ease forwards;
+}
+
+/* ---------- Закрытие жестом вверх или вниз (utils/swipeClose.ts) ----------
+   --cf-pull: на сколько тянут (px, вверх — минус), --cf-pull-k: прогресс 0…1. Свойства translate и scale,
+   а не transform: transform у картинок занят их местом в карусели. --cf-side (-1/0/1) ставит slideStyle */
+.cf-slide {
+  translate: calc(var(--cf-side, 0) * var(--cf-pull-k, 0) * 55vw) 0;
+}
+
+.cf-slide.is-active {
+  translate: 0 var(--cf-pull, 0px);
+  scale: calc(1 - 0.12 * var(--cf-pull-k, 0));
+}
+
+/* Пока тянут, картинки идут за пальцем без задержки */
+.cf-root[data-pull] .cf-slide {
+  transition:
+    transform 0.65s cubic-bezier(0.22, 0.9, 0.3, 1),
+    opacity 0.5s ease;
+}
+
+/* Отпустили: центральная улетает дальше в ту же сторону с разгоном, боковые уезжают вбок */
+.cf-root[data-swipe-out] .cf-slide {
+  transition:
+    transform 0.65s cubic-bezier(0.22, 0.9, 0.3, 1),
+    opacity 0.5s ease,
+    translate 0.42s cubic-bezier(0.3, 0.5, 0.6, 1),
+    scale 0.42s ease-out;
+}
+
+/* Фон светлеет по мере того, как тянут (сильнее анимаций появления окна) */
+.cf-root {
+  transition: background-color 0.4s ease;
+}
+
+.cf-root[data-pull],
+.cf-root[data-swipe-out] {
+  background-color: rgba(12, 12, 11, calc(0.95 - 0.8 * var(--cf-pull-k, 0))) !important;
+}
+
+/* Название, крестик, точки, подпись и стрелки гаснут быстрее */
+.cf-bar,
+.cf-foot,
+.pg-zone {
+  transition: opacity 0.3s ease;
+}
+
+.cf-root[data-pull] :is(.cf-bar, .cf-foot, .pg-zone),
+.cf-root[data-swipe-out] :is(.cf-bar, .cf-foot, .pg-zone) {
+  opacity: max(0, calc(1 - 2.5 * var(--cf-pull-k, 0)));
+}
+
+/* Закрытие жестом: сцена не сжимается обычной анимацией закрытия, картинки уже улетают сами */
+.cf-root[data-swipe-out].is-leaving .cf-stage {
+  animation: none;
+}
+
+/* ---------- Верхняя панель: название слева, крестик справа ---------- */
+.cf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 5rem;
+  padding: 1rem max(4vw, env(safe-area-inset-right)) 0.5rem max(4vw, env(safe-area-inset-left));
+  cursor: default;
+}
+
+.cf-bar-info {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.cf-bar-title {
+  overflow: hidden;
+  color: #efede7;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cf-bar-count {
+  flex: none;
+  color: rgba(239, 237, 231, 0.5);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  color: #efede7;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.35s ease;
+}
+
+.cf-close svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.cf-close:hover,
+.cf-close:focus-visible {
+  color: var(--color-bg-dark, #20221e);
+  background: #efede7;
+  border-color: #efede7;
+  transform: rotate(90deg);
+}
+
+/* ---------- Сцена ---------- */
+.cf-stage {
+  position: relative;
+  min-height: 0;
+  animation: cf-stage-in 0.6s cubic-bezier(0.22, 0.9, 0.3, 1) backwards;
+}
+
+.cf-slide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cf-w);
+  aspect-ratio: 3 / 2;
+  margin-left: calc(var(--cf-w) / -2);
+  margin-top: calc(var(--cf-w) / -3);
+  overflow: hidden;
+  border-radius: 4px;
+  background: #2a2c26;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+  opacity: var(--cf-opacity, 1);
+  transform: translateX(calc(var(--cf-w) * var(--cf-x, 0) * var(--cf-spread))) scale(var(--cf-scale, 1));
+  transition:
+    transform 0.65s cubic-bezier(0.22, 0.9, 0.3, 1),
+    opacity 0.5s ease,
+    translate 0.45s cubic-bezier(0.22, 0.9, 0.3, 1),
+    scale 0.45s cubic-bezier(0.22, 0.9, 0.3, 1);
+  will-change: transform, opacity;
+  cursor: default;
+}
+
+.cf-slide.is-clickable {
+  cursor: pointer;
+}
+
+/* Курсор «тянет», пока кнопка мыши зажата (перетаскивание листает картинки): data-grabbing ставит
+   utils/grabCursor.ts. Включённая лупа в окне страницы проекта (cursor: none) сильнее этого правила */
+.cf-root[data-grabbing],
+.cf-root[data-grabbing] * {
+  cursor: grabbing !important;
+}
+
+.cf-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* кадр 3:2 с точкой фокуса из редактора; contain покажет фото целиком */
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Большая копия проявляется, когда загрузилась; до этого видна миниатюра из шторки (.cf-ph) или фон рамки.
+   Уже скачанная картинка получает is-loaded сразу (markLoaded), без проявления */
+/* Большая картинка видна сразу, как только загружена (без проявления: с ним даже уже скачанная картинка
+   0,35 с была тёмным квадратом). Пока не загружена, она прозрачна и под ней видна .cf-ph */
+.cf-slide img.cf-img {
+  position: relative; /* над миниатюрой .cf-ph (она раньше в разметке), но под затемнением ::after */
+}
+
+.cf-ph {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Когда большая проявилась, миниатюра под ней прячется (иначе просвечивала бы сквозь прозрачные места PNG) */
+.cf-slide:has(> .cf-img.is-loaded) > .cf-ph {
+  visibility: hidden;
+  transition: visibility 0s 0.4s;
+}
+
+/* Затемнение боковых картинок плавно уходит, когда картинка становится центральной */
+.cf-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0c0c0b;
+  opacity: var(--cf-dim, 0);
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.cf-slide.is-clickable:not(.is-active):hover::after {
+  opacity: 0.4;
+}
+
+/* ---------- «Лупа»: у картинки, которая уже встала в центр (is-settled), под курсором чуть приближается ---------- */
+.cf-slide.is-active img {
+  transform-origin: var(--cf-zx, 50%) var(--cf-zy, 50%);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 0.9, 0.3, 1),
+    transform-origin 0.2s ease-out;
+  will-change: transform;
+}
+
+/* Пока лупа ещё «подплывает» к курсору, её точка движется медленнее; потом снова следует за курсором быстро */
+.cf-slide.is-active:not([data-lens="on"]) img {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 0.9, 0.3, 1),
+    transform-origin 0.75s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .cf-slide.is-settled:hover img {
+    transform: scale(1.08);
+  }
+  /* Пока картинка летит обратно в окно (возврат со страницы проекта), приближение не начинается:
+     иначе она оказалась бы уже приближенной, когда долетит, и «прыгнула» бы к курсору */
+  html[data-fly] .cf-slide.is-settled:hover img {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Стрелка «перейти на проект» (как на карточке проекта) ---------- */
+.cf-open {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  color: var(--color-bg-dark, #20221e);
+  background: #efede7;
+  transform: scale(0);
+  transition: transform 0.3s;
+  pointer-events: none;
+}
+
+.cf-slide.is-settled:hover .cf-open {
+  transform: scale(1);
+}
+
+/* ---------- Точки ---------- */
+.cf-foot {
+  display: flex;
+  justify-content: center;
+  min-height: 5.5rem;
+  padding: 0.5rem 1rem max(1.5rem, env(safe-area-inset-bottom));
+  cursor: default;
+}
+
+.cf-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 0.15rem;
+  max-width: 90vw;
+}
+
+.cf-dot {
+  position: relative;
+  width: 2.25rem; /* область нажатия больше самой точки */
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cf-dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+  background: rgba(239, 237, 231, 0.38);
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.4s cubic-bezier(0.22, 0.9, 0.3, 1),
+    background 0.35s ease;
+}
+
+.cf-dot:hover::before {
+  background: rgba(239, 237, 231, 0.75);
+}
+
+.cf-dot.is-active::before {
+  width: 2.4rem;
+  background: #efede7;
+}
+
+/* ---------- Узкие экраны ---------- */
+@media (max-width: 760px) {
+  .cf-root {
+    --cf-w: min(82vw, calc((100vh - 14rem) * 1.5));
+    --cf-spread: 0.8;
+  }
+
+  .cf-bar {
+    min-height: 4.5rem;
+  }
+
+  .cf-close {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .cf-foot {
+    min-height: 4.5rem;
+  }
+
+  /* Телефон: большая размытая тень у движущихся картинок дорого стоит (меньше кадров при листании) — делаем её лёгкой */
+  .cf-slide {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-root,
+  .cf-stage,
+  .cf-slide,
+  .cf-slide img,
+  .cf-slide::after,
+  .cf-dot::before,
+  .cf-close,
+  .cf-open {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Окно, открытое при возврате со страницы проекта, появляется сразу (картинка «приходит» в него переходом) */
+.cf-root.is-restored:not(.is-leaving),
+.cf-root.is-restored:not(.is-leaving) .cf-stage {
+  animation: none;
+}

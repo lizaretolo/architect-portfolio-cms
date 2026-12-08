@@ -1,0 +1,41 @@
+# Служба сервера портфолио. Положить в /etc/systemd/system/portfolio.service, затем:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now portfolio
+# Лог: sudo journalctl -u portfolio -f
+
+[Unit]
+Description=Portfolio API (ASP.NET)
+After=network.target
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+
+# Программа (только чтение) — /opt/portfolio, данные (база, картинки, ключи) — /var/lib/portfolio
+WorkingDirectory=/var/lib/portfolio
+ExecStart=/usr/bin/dotnet "/opt/portfolio/PortfolioApi.dll"
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5080
+Environment=ASPNETCORE_CONTENTROOT=/opt/portfolio
+Environment=ASPNETCORE_WEBROOT=/var/lib/portfolio/wwwroot
+Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
+Environment=DOTNET_NOLOGO=1
+
+# Секреты: логин и хэш пароля админа, Analytics:HashSecret (файл только для root, см. portfolio.env.example)
+EnvironmentFile=/etc/portfolio/portfolio.env
+
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=20
+SyslogIdentifier=portfolio
+
+# Ограничения: служба не может повысить права, не видит домашние папки и /tmp других, не пишет в /usr, /boot, /etc
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

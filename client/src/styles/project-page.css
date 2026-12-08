@@ -1,0 +1,2622 @@
+/* ==========================================================================
+   СТРАНИЦА ПРОЕКТА (/project/<адрес>)
+   Шрифты, цвета и линии те же, что на главной. Брейкпоинт один, как на сайте: 900px.
+   На телефоне все раскладки идут в одну колонку.
+   ========================================================================== */
+
+:root {
+  /* Тонкие линии страницы (колонки, параметры, переключатель проектов); на тёмном фоне светлеют */
+  --pp-line: rgba(36, 38, 33, 0.25);
+  --pp-line-strong: rgba(36, 38, 33, 0.35);
+}
+
+.pp-page {
+  background: var(--color-bg-primary);
+  color: var(--color-text-main);
+  /* Рисунок-декор может выходить за край слайда: по горизонтали его обрезает край страницы */
+  overflow-x: clip;
+}
+
+/* ---------- Тон текста по фону ----------
+   Тёмный фон страницы или слайда: светлый текст. Светлый фон слайда на тёмной странице: снова тёмный текст */
+.pp-tone-dark {
+  --color-text-main: #f3eee7;
+  --color-text-muted: rgba(243, 238, 231, 0.72);
+  --pp-line: rgba(243, 238, 231, 0.28);
+  --pp-line-strong: rgba(243, 238, 231, 0.4);
+  color: var(--color-text-main);
+}
+
+.pp-tone-light {
+  --color-text-main: #242621;
+  --color-text-muted: #71736c;
+  --pp-line: rgba(36, 38, 33, 0.25);
+  --pp-line-strong: rgba(36, 38, 33, 0.35);
+  color: var(--color-text-main);
+}
+
+.pp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pp-message {
+  padding: 8rem 4vw;
+}
+
+/* ---------- Слайд ---------- */
+
+.pp-slide {
+  position: relative;
+  padding: 5rem 4vw;
+  scroll-margin-top: var(--header-h, 5.5rem);
+}
+
+/* Слои страницы. У .pp-slide нет z-index (и не должно быть transform, opacity, filter):
+   слайд не создаёт свой слой, поэтому рисунки-декоры всех слайдов лежат над фонами всех слайдов
+   и могут заходить на соседние слайды.
+     фоны слайдов → декор «под содержимым» (z 1–9) → содержимое (20) → разделители (21)
+     → декор «над содержимым» (z 31–39) → первый экран (45): на главную картинку рисунки не заходят.
+   z-index рисунка ставит projectPage/resolve.ts (resolveDecor). */
+.pp-slide-body {
+  position: relative;
+  z-index: 20;
+}
+
+/* Один Enter в тексте блока = новая строка (пустая строка делит абзацы: Paragraphs в layouts/parts.tsx).
+   Касается текста, колонок, цитат, фактов и подписей картинок */
+.pp-slide-body p,
+.pp-slide-body dd,
+.pp-slide-body dt,
+.pp-slide-body blockquote,
+.pp-slide-body figcaption,
+.pp-slide-body h2,
+.pp-slide-body h3 {
+  white-space: pre-line;
+}
+
+.pp-slide.pp-layout-cover {
+  z-index: 45;
+}
+
+/* ---------- Рисунок-декор ---------- */
+
+/* Обёртка во весь слайд (z-index слоя рисунка ставит resolve.ts; clip-path — «не выходить за края слайда»).
+   Сама картинка: центр в --d-x/--d-y, ширина --d-w (% слайда); на телефоне --d-px/--d-py/--d-pw */
+.pp-decor-box {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pp-slide img.pp-decor {
+  position: absolute;
+  left: var(--d-x, 50%);
+  top: var(--d-y, 50%);
+  width: var(--d-w, 30%);
+  height: auto;
+  max-width: none;
+  object-fit: fill;
+  opacity: var(--d-op, 1);
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Разделители у краёв слайда ----------
+   Верхний и нижний: по ширине содержимого (поля слайда 4vw). Боковые: во всю высоту, посередине поля */
+
+.pp-dv {
+  position: absolute;
+  z-index: 21;
+  pointer-events: none;
+  --dv-color: currentColor;
+  --dv-w: 1px;
+}
+
+.pp-dv--top,
+.pp-dv--bottom {
+  left: 4vw;
+  right: 4vw;
+  height: var(--dv-w);
+  transform-origin: left center;
+}
+
+.pp-dv--top { top: 0; }
+.pp-dv--bottom { bottom: 0; }
+
+.pp-dv--left,
+.pp-dv--right {
+  top: 0;
+  bottom: 0;
+  width: var(--dv-w);
+  transform-origin: center top;
+}
+
+.pp-dv--left { left: 2vw; }
+.pp-dv--right { right: 2vw; }
+
+/* линия, штрихи, точки, двойная: рамкой; толщина двойной не меньше 3px, иначе вторая линия не видна */
+.pp-dv--line.pp-dv--top, .pp-dv--line.pp-dv--bottom { background: var(--dv-color); }
+.pp-dv--line.pp-dv--left, .pp-dv--line.pp-dv--right { background: var(--dv-color); }
+
+.pp-dv--dashed, .pp-dv--dotted, .pp-dv--double { height: auto; width: auto; }
+.pp-dv--dashed.pp-dv--top, .pp-dv--dashed.pp-dv--bottom { border-top: var(--dv-w) dashed var(--dv-color); }
+.pp-dv--dotted.pp-dv--top, .pp-dv--dotted.pp-dv--bottom { border-top: var(--dv-w) dotted var(--dv-color); }
+.pp-dv--double.pp-dv--top, .pp-dv--double.pp-dv--bottom { border-top: max(3px, var(--dv-w)) double var(--dv-color); }
+.pp-dv--dashed.pp-dv--left, .pp-dv--dashed.pp-dv--right { border-left: var(--dv-w) dashed var(--dv-color); }
+.pp-dv--dotted.pp-dv--left, .pp-dv--dotted.pp-dv--right { border-left: var(--dv-w) dotted var(--dv-color); }
+.pp-dv--double.pp-dv--left, .pp-dv--double.pp-dv--right { border-left: max(3px, var(--dv-w)) double var(--dv-color); }
+
+/* Волна и зигзаг: SVG-плитка (размеры задаёт resolve), линия по центру края */
+.pp-dv--wave.pp-dv--top, .pp-dv--zigzag.pp-dv--top { transform: translateY(-50%); transform-origin: left center; }
+.pp-dv--wave.pp-dv--bottom, .pp-dv--zigzag.pp-dv--bottom { transform: translateY(50%); }
+.pp-dv--wave.pp-dv--left, .pp-dv--zigzag.pp-dv--left { transform: translateX(-50%); }
+.pp-dv--wave.pp-dv--right, .pp-dv--zigzag.pp-dv--right { transform: translateX(50%); }
+
+/* Размерная линия: линия и засечки под 45° на концах, как на чертеже */
+.pp-dv--dimension { background: var(--dv-color); }
+.pp-dv--dimension::before,
+.pp-dv--dimension::after {
+  content: "";
+  position: absolute;
+  width: max(1px, var(--dv-w));
+  height: 14px;
+  background: var(--dv-color);
+}
+.pp-dv--dimension.pp-dv--top::before,
+.pp-dv--dimension.pp-dv--bottom::before { left: 0; top: 50%; transform: translate(-50%, -50%) rotate(45deg); }
+.pp-dv--dimension.pp-dv--top::after,
+.pp-dv--dimension.pp-dv--bottom::after { right: 0; top: 50%; transform: translate(50%, -50%) rotate(45deg); }
+.pp-dv--dimension.pp-dv--left::before,
+.pp-dv--dimension.pp-dv--right::before { top: 0; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); }
+.pp-dv--dimension.pp-dv--left::after,
+.pp-dv--dimension.pp-dv--right::after { bottom: 0; left: 50%; transform: translate(-50%, 50%) rotate(-45deg); }
+
+/* Если страница начинается не с первого экрана, слайд не должен прятаться под шапкой */
+.pp-page > .pp-slide:first-child:not(.pp-layout-cover) {
+  padding-top: calc(var(--header-h, 5.5rem) + 4rem);
+}
+
+.pp-slide h2,
+.pp-slide h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  margin: 0;
+}
+
+.pp-slide h2 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+
+.pp-slide p {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin: 0 0 1.1rem;
+}
+
+/* ---------- Картинка с подписью ---------- */
+
+.pp-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.pp-figure-media {
+  width: 100%;
+  overflow: hidden;
+  background: rgba(36, 38, 33, 0.06);
+}
+
+.pp-figure figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.9rem;
+}
+
+.pp-figure-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.pp-figure-caption {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.pp-figure-credit {
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Первый экран ---------- */
+
+.pp-slide.pp-layout-cover {
+  padding: 0;
+  scroll-margin-top: 0;
+}
+
+.pp-cover {
+  position: relative;
+  height: min(100svh, 62rem);
+  min-height: 34rem;
+  overflow: hidden;
+  background: var(--color-bg-dark);
+  color: #f3eee7;
+}
+
+.pp-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Постоянный медленный зум туда и обратно, как у картинки на главной (keyframes heroZoom в globals.css) */
+  animation: heroZoom var(--hero-zoom-ms, 18000ms) ease-in-out infinite both;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.pp-cover-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(24, 25, 22, 0.78) 0%, rgba(24, 25, 22, 0.15) 55%, rgba(24, 25, 22, 0) 100%);
+  pointer-events: none;
+}
+
+.pp-cover-text {
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  bottom: clamp(2.5rem, 7vh, 5rem);
+}
+
+.pp-cover-text .eyebrow {
+  color: rgba(243, 238, 231, 0.82);
+  margin-bottom: 1.25rem;
+}
+
+.pp-cover-text h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+
+.pp-cover-place {
+  margin: 1.5rem 0 0 !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(243, 238, 231, 0.82);
+}
+
+/* ---------- Картинки в ряд ---------- */
+
+.pp-row {
+  display: grid;
+  grid-template-columns: repeat(var(--pp-cols, 3), minmax(0, 1fr));
+  gap: 2.5rem 2rem;
+}
+
+/* Копии ряда для бесконечной ленты на телефоне (layouts/interactive.tsx, LoopRow): на компьютере их нет */
+.pp-loop-clone {
+  display: none;
+}
+
+/* ---------- Большая + две маленькие ---------- */
+/* Большая картинка задаёт высоту ряда (4:3), маленькие делят эту высоту пополам и обрезаются под неё */
+
+.pp-mosaic {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.pp-mosaic > .pp-figure:first-child {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.pp-mosaic--right {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.pp-mosaic--right > .pp-figure:first-child {
+  grid-column: 2;
+}
+
+.pp-mosaic--right > .pp-figure:not(:first-child) {
+  grid-column: 1;
+}
+
+.pp-mosaic > .pp-figure:not(:first-child) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pp-mosaic > .pp-figure:not(:first-child) .pp-figure-media {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto !important;
+}
+
+/* Одна маленькая картинка занимает всю высоту рядом с большой */
+.pp-mosaic.pp-count-2 > .pp-figure:nth-child(2) {
+  grid-row: 1 / span 2;
+}
+
+/* Только одна картинка: на всю ширину */
+.pp-mosaic.pp-count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pp-mosaic.pp-count-1 > .pp-figure:first-child {
+  grid-column: 1;
+}
+
+/* ---------- Картинки и текст ---------- */
+
+.pp-media-text {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 4rem;
+  align-items: center;
+}
+
+.pp-media-text.pp-side-left {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.pp-media-text.pp-side-left .pp-media-text-body {
+  order: -1;
+}
+
+.pp-media-text-media {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.pp-media-text-media.pp-count-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pp-media-text-body {
+  min-width: 0;
+  max-width: 34rem;
+}
+
+/* ---------- Только текст ---------- */
+
+.pp-text {
+  max-width: 46rem;
+}
+
+.pp-text.pp-align-center {
+  margin: 0 auto;
+  text-align: center;
+}
+
+.pp-text.pp-align-right {
+  margin: 0 0 0 auto;
+  text-align: right;
+}
+
+/* Колонки: выравнивается текст внутри колонок и заголовок над ними */
+.pp-columns-wrap.pp-align-center { text-align: center; }
+.pp-columns-wrap.pp-align-right { text-align: right; }
+
+/* ---------- Колонки ---------- */
+
+.pp-columns {
+  display: grid;
+  grid-template-columns: repeat(var(--pp-cols, 3), minmax(0, 1fr));
+  gap: 3rem;
+}
+
+.pp-column {
+  border-top: 1px solid var(--pp-line);
+  padding-top: 1.25rem;
+}
+
+.pp-column h3 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  margin-bottom: 0.9rem;
+}
+
+/* ---------- Параметры проекта ---------- */
+
+.pp-facts {
+  max-width: 56rem;
+  margin: 0;
+}
+
+.pp-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--pp-line);
+}
+
+.pp-fact:last-child {
+  border-bottom: 1px solid var(--pp-line);
+}
+
+.pp-fact dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pp-fact dd {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+/* ---------- Цитата ---------- */
+
+.pp-quote {
+  max-width: 60rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* Цитата у левого или правого края: черта над ней тоже у края */
+.pp-quote.pp-align-left { margin-left: 0; text-align: left; }
+.pp-quote.pp-align-left::before { margin-left: 0; }
+.pp-quote.pp-align-right { margin-right: 0; text-align: right; }
+.pp-quote.pp-align-right::before { margin-right: 0; }
+
+.pp-quote::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin: 0 auto 2rem;
+  background: var(--color-accent);
+}
+
+.pp-quote p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.pp-quote cite {
+  display: block;
+  margin-top: 1.5rem;
+  font-style: normal;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Перегородка ---------- */
+
+.pp-slide.pp-layout-divider {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.pp-divider {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--pp-line-strong);
+}
+
+/* ==========================================================================
+   ОСТАЛЬНЫЕ РАСКЛАДКИ
+   ========================================================================== */
+
+/* ---------- Картинка на всю ширину (full) ----------
+   Слайд без полей: картинка от края до края экрана. Текст поверх (светлый, на затемнении) или под картинкой */
+
+.pp-slide.pp-layout-full {
+  padding: 0;
+}
+
+.pp-full-stage {
+  position: relative;
+}
+
+.pp-full .pp-figure-media {
+  background: var(--color-bg-dark);
+}
+
+.pp-full--h-screen .pp-figure-media {
+  height: min(100svh, 62rem);
+  min-height: 24rem;
+  aspect-ratio: auto !important;
+}
+
+.pp-full figcaption {
+  padding: 0 4vw;
+}
+
+.pp-full-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(24, 25, 22, 0.72) 0%, rgba(24, 25, 22, 0.12) 55%, rgba(24, 25, 22, 0) 100%);
+}
+
+.pp-full--t-center .pp-full-shade {
+  background: rgba(24, 25, 22, 0.38);
+}
+
+/* Текст поверх картинки не мешает кликнуть по ней (окно-карусель) */
+.pp-full-text {
+  position: absolute;
+  z-index: 2;
+  bottom: clamp(2rem, 6vh, 4.5rem);
+  left: 4vw;
+  max-width: min(36rem, 92vw);
+  pointer-events: none;
+}
+
+.pp-full-text > :last-child,
+.pp-full-text > :last-child > p:last-child {
+  margin-bottom: 0;
+}
+
+.pp-full--t-bottom-right .pp-full-text {
+  left: auto;
+  right: 4vw;
+  text-align: right;
+}
+
+.pp-full--t-center .pp-full-text {
+  inset: 50% auto auto 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  width: min(46rem, 88vw);
+  max-width: none;
+  text-align: center;
+}
+
+/* Текст под картинкой: обычные поля слайда */
+.pp-full--t-below > .pp-full-text {
+  position: static;
+  max-width: 46rem;
+  padding: 3rem 4vw 4rem;
+  pointer-events: auto;
+}
+
+/* ---------- Лента (strip) ----------
+   Ряд одной высоты (--pp-strip-h) от края до края экрана; ширина картинки по её пропорциям (--pp-ar) */
+
+.pp-strip {
+  --pp-strip-h: clamp(16rem, 52vh, 34rem);
+  position: relative;
+}
+
+.pp-strip--small { --pp-strip-h: clamp(12rem, 34vh, 22rem); }
+.pp-strip--large { --pp-strip-h: clamp(20rem, 72vh, 48rem); }
+
+.pp-strip-track {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0 -4vw;
+  padding: 0 4vw 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 4vw;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.pp-strip-track::-webkit-scrollbar {
+  display: none;
+}
+
+.pp-strip-track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.pp-strip-track.is-dragging .pp-zoomable {
+  cursor: grabbing;
+}
+
+.pp-strip-item {
+  flex: none;
+  width: calc(var(--pp-strip-h) * var(--pp-ar, 1.5));
+  max-width: 84vw;
+  scroll-snap-align: start;
+}
+
+.pp-strip-item .pp-figure-media {
+  height: var(--pp-strip-h);
+  aspect-ratio: auto !important;
+}
+
+.pp-strip-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.pp-strip-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  .pp-strip-arrow:hover:not(:disabled) {
+    background: var(--color-text-main);
+    color: var(--color-bg-primary);
+  }
+}
+
+.pp-strip-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---------- До / после (compare) ---------- */
+
+.pp-compare-text {
+  max-width: 46rem;
+  margin-bottom: 2rem;
+}
+
+/* Высокая картинка не выше 85% экрана: ширина уменьшается по пропорциям (--pp-ar), блок по центру */
+.pp-compare {
+  position: relative;
+  width: min(100%, calc(85svh * var(--pp-ar, 1.5)));
+  margin: 0 auto;
+  overflow: hidden;
+  background: rgba(36, 38, 33, 0.06);
+  user-select: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+
+.pp-compare--top-bottom {
+  cursor: ns-resize;
+}
+
+/* Подпись — под картинкой и той же ширины (раньше картинка стояла по центру, а подпись у левого края слайда) */
+.pp-compare-figure > figcaption {
+  width: min(100%, calc(85svh * var(--pp-ar, 1.5)));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pp-compare .pp-figure-media,
+.pp-compare-before {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto !important;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pp-compare-handle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: var(--pp-pos, 50%);
+  width: 2px;
+  margin-left: -1px;
+  background: #f3eee7;
+  box-shadow: 0 0 0 1px rgba(24, 25, 22, 0.15);
+  outline: none;
+}
+
+.pp-compare--top-bottom .pp-compare-handle {
+  top: var(--pp-pos, 50%);
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 2px;
+  margin: -1px 0 0;
+  touch-action: none;
+}
+
+.pp-compare-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #f3eee7;
+  color: #20221e;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  touch-action: none;
+}
+
+.pp-compare-knob svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pp-compare--top-bottom .pp-compare-knob {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.pp-compare-handle:focus-visible .pp-compare-knob {
+  box-shadow: 0 0 0 3px var(--color-accent), 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+.pp-compare-tag {
+  position: absolute;
+  z-index: 1;
+  top: 1rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(24, 25, 22, 0.55);
+  color: #f3eee7;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+}
+
+.pp-compare-tag--before { left: 1rem; }
+.pp-compare-tag--after { right: 1rem; }
+.pp-compare--top-bottom .pp-compare-tag--after { top: auto; bottom: 1rem; left: 1rem; right: auto; }
+
+/* ---------- Крупные цифры (numbers) ---------- */
+
+.pp-numbers {
+  display: grid;
+  grid-template-columns: repeat(var(--pp-cols, 3), minmax(0, 1fr));
+  gap: 2.5rem 2rem;
+  margin: 0;
+}
+
+.pp-number {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--pp-line);
+}
+
+.pp-number dd {
+  order: -1;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.pp-number dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pp-numbers-wrap.pp-align-center { text-align: center; }
+.pp-numbers-wrap.pp-align-center .pp-number { align-items: center; }
+
+/* ---------- Этапы (steps) ----------
+   На компьютере в ряд: общая линия сверху, на ней метки. На телефоне столбиком: линия слева */
+
+.pp-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--pp-cols, 3), minmax(0, 1fr));
+  gap: 3rem 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Метка (номер в кружке или точка), от неё линия к следующему этапу. Линия не проходит под меткой,
+   поэтому любой фон слайда виден одинаково */
+.pp-step {
+  position: relative;
+}
+
+.pp-step-mark {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 50%;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.pp-step::before {
+  content: "";
+  position: absolute;
+  top: 1.3rem;
+  left: 3.35rem;
+  right: -2.5rem;
+  height: 1px;
+  background: var(--pp-line-strong);
+}
+
+/* Последний этап (и последний в ряду из четырёх) без линии в пустоту */
+.pp-step:last-child::before,
+.pp-step:nth-child(4n)::before {
+  right: 0;
+}
+
+.pp-steps--dots .pp-step-mark {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 0;
+  background: var(--color-accent);
+}
+
+.pp-steps--dots .pp-step::before {
+  top: 0.375rem;
+  left: 1.5rem;
+}
+
+.pp-step h3 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  margin-bottom: 0.9rem;
+}
+
+/* ---------- Текст стоит, картинки едут (sticky) ---------- */
+
+.pp-sticky {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 4rem;
+}
+
+.pp-sticky--right {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.pp-sticky--right .pp-sticky-text {
+  order: 1;
+}
+
+.pp-sticky-inner {
+  position: sticky;
+  top: calc(var(--header-h, 5.5rem) + 2rem);
+  max-width: 32rem;
+}
+
+.pp-sticky-media {
+  display: grid;
+  gap: 2.5rem;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   ДОПОЛНИТЕЛЬНЫЕ РАСКЛАДКИ: карусель, мозаика, план, пара со сдвигом, раздел, цитата с картинкой,
+   панорама, авторы
+   ========================================================================== */
+
+/* ---------- Карусель на странице (layouts/carousel.tsx) ----------
+   Рамка .pc-stage размером с центральную картинку (--pc-w от ширины слайда, пропорции --pc-ratio).
+   Картинки лежат в ней друг на друге и сдвигаются: --pc-sign (−1, 0, 1) и --pc-abs (0, 1, 2) ставит компонент,
+   --pc-drag (px) пока картинку тянут пальцем или мышью */
+
+.pc {
+  --pc-w: 70%;
+  --pc-s: 0.78;
+  --pc-gap: clamp(0.75rem, 2vw, 1.75rem);
+  --pc-ink: currentColor;
+  --pc-soft: color-mix(in srgb, currentColor 28%, transparent);
+  --pc-btn-bg: transparent;
+  --pc-btn-ink: currentColor;
+  --pc-btn-line: var(--pp-line-strong);
+  /* Стрелки по бокам лежат на картинках: им нужен свой фон */
+  --pc-side-bg: rgba(243, 238, 231, 0.9);
+  --pc-side-ink: #20221e;
+  position: relative;
+}
+
+.pc--coverflow.pc--small { --pc-w: 56%; }
+.pc--coverflow.pc--large { --pc-w: 82%; }
+.pc--slide, .pc--fade { --pc-w: 86%; }
+.pc--slide.pc--small, .pc--fade.pc--small { --pc-w: 70%; }
+.pc--slide.pc--large, .pc--fade.pc--large { --pc-w: 100%; }
+
+.pc-ui-light {
+  --pc-ink: #f3eee7;
+  --pc-soft: rgba(243, 238, 231, 0.35);
+  --pc-btn-bg: rgba(12, 12, 11, 0.5);
+  --pc-btn-ink: #f3eee7;
+  --pc-btn-line: rgba(255, 255, 255, 0.3);
+  --pc-side-bg: rgba(12, 12, 11, 0.5);
+  --pc-side-ink: #f3eee7;
+}
+
+.pc-ui-dark {
+  --pc-ink: #20221e;
+  --pc-soft: rgba(32, 34, 30, 0.25);
+  --pc-btn-bg: rgba(243, 238, 231, 0.85);
+  --pc-btn-ink: #20221e;
+  --pc-btn-line: rgba(32, 34, 30, 0.25);
+}
+
+.pc-ui-accent {
+  --pc-ink: var(--color-accent);
+  --pc-soft: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --pc-btn-bg: var(--color-accent);
+  --pc-btn-ink: #f3eee7;
+  --pc-btn-line: var(--color-accent);
+  --pc-side-bg: var(--color-accent);
+  --pc-side-ink: #f3eee7;
+}
+
+.pc-frame {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pc-stage {
+  position: relative;
+  width: var(--pc-w);
+  margin: 0 auto;
+  aspect-ratio: var(--pc-ratio, 3 / 2);
+}
+
+.pc--slide .pc-stage,
+.pc--fade .pc-stage {
+  overflow: hidden;
+}
+
+.pc-item {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  --pc-k: var(--pc-s);
+  /* --pc-ease ставит карусель на время «доводки» после перетаскивания: начало под скорость пальца, мягкий конец */
+  transition:
+    transform var(--pc-speed, 600ms) var(--pc-ease, cubic-bezier(0.22, 0.9, 0.3, 1)),
+    opacity var(--pc-speed, 600ms) ease;
+}
+
+.pc-item .pp-figure-media {
+  height: 100%;
+  aspect-ratio: auto !important;
+}
+
+.pc-fit-contain .pc-item .pp-figure-media {
+  background: transparent;
+}
+
+.pc-fit-contain .pc-item img {
+  object-fit: contain;
+}
+
+/* Coverflow: центральная крупно, соседние меньше и приглушены, дальние спрятаны за ними */
+.pc--coverflow .pc-item {
+  transform: translateX(
+      calc(
+        var(--pc-sign) * (50% + 50% * var(--pc-s) + var(--pc-gap) + (var(--pc-abs) - 1) * (100% * var(--pc-s) + var(--pc-gap))) +
+          var(--pc-drag, 0px)
+      )
+    )
+    scale(var(--pc-k));
+}
+
+.pc--coverflow .pc-item.is-active {
+  --pc-k: 1;
+  z-index: 2;
+}
+
+.pc--coverflow .pc-item.is-side {
+  z-index: 1;
+  cursor: pointer;
+}
+
+/* Затемнение боковых. Раньше оно гасло у въезжающей в центр картинки всё время перелистывания и выглядело как
+   чёрный полупрозрачный квадрат поверх новой центральной. Теперь у новой центральной оно уходит сразу и быстро,
+   а уезжающая в сторону темнеет с задержкой, уже по пути */
+/* Затемнение лежит на рамке картинки (.pc-box), поэтому при «Whole image» не выходит за края картинки */
+.pc--coverflow .pc-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  /* Цвет и сила — настройки слайда cDim / cDimColor (carousel.tsx dimBackground), по умолчанию как раньше */
+  background: var(--pc-dim-bg, rgba(12, 12, 11, 0.32));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--pc-speed, 600ms) * 0.25) ease-out;
+}
+
+.pc--coverflow .pc-item.is-side > .pc-box::after {
+  opacity: 1;
+  transition: opacity calc(var(--pc-speed, 600ms) * 0.6) ease calc(var(--pc-speed, 600ms) * 0.35);
+}
+
+@media (hover: hover) {
+  .pc--coverflow .pc-item.is-side:hover > .pc-box::after {
+    opacity: 0.6;
+    transition-delay: 0s;
+  }
+}
+
+/* Рамка картинки: обычно во всю ячейку. При «Whole image» — ровно по пропорциям картинки (--pc-ar), по центру
+   ячейки (единицы cqw/cqh — размеры ячейки). Подпись поверх, кружок «развернуть» и затемнение лежат внутри неё */
+.pc-box {
+  position: absolute;
+  inset: 0;
+}
+
+.pc-fit-contain .pc-item {
+  container-type: size;
+}
+
+.pc-fit-contain .pc-box {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(100cqw, calc(100cqh * var(--pc-ar, 1.5)));
+  height: min(100cqh, calc(100cqw / var(--pc-ar, 1.5)));
+  transform: translate(-50%, -50%);
+}
+
+.pc--coverflow .pc-item.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Пока картинки тянут, следующая из-за края (с той стороны, куда тянут) проявляется: --pc-reveal 0…1 */
+.pc--coverflow .pc-stage[data-drag="next"] .pc-item.is-after,
+.pc--coverflow .pc-stage[data-drag="prev"] .pc-item.is-before {
+  opacity: var(--pc-reveal, 0);
+}
+
+.pc--coverflow .pc-stage[data-drag] .pc-item.is-after > .pc-box::after,
+.pc--coverflow .pc-stage[data-drag] .pc-item.is-before > .pc-box::after {
+  opacity: 1;
+}
+
+/* Slide: картинки во всю рамку, соседние за её краями */
+.pc--slide .pc-item {
+  transform: translateX(calc(var(--pc-sign) * var(--pc-abs) * (100% + var(--pc-gap)) + var(--pc-drag, 0px)));
+}
+
+/* Fade: все на месте, видна только центральная */
+.pc--fade .pc-item {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pc--fade .pc-item.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pc.is-dragging .pc-item,
+.pc.is-dragging .pc-box::after {
+  transition: none;
+}
+
+/* Курсор «тянет», пока кнопка мыши зажата на картинках (data-grabbing ставит utils/grabCursor.ts) */
+.pc-frame[data-grabbing],
+.pc-frame[data-grabbing] * {
+  cursor: grabbing !important;
+}
+
+/* 0,2 с после каждого перелистывания (data-settling ставит карусель, каждое переключение продлевает) наведение
+   не действует: при быстром листании картинка, которая сама приехала под курсор, не приближается и кружок
+   «развернуть» не мигает. Потом под курсором как везде. Пока тянут — тоже нет */
+.pp-page .pp-slide .pc[data-settling] .pp-zoomable img,
+.pp-page .pp-slide .pc.is-dragging .pp-zoomable img {
+  transform: none;
+}
+
+.pc[data-settling] .pp-zoomable::after,
+.pc.is-dragging .pp-zoomable::after {
+  transform: scale(0) !important;
+}
+
+/* ---- Стрелки ---- */
+.pc-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--pc-btn-line);
+  border-radius: 50%;
+  background: var(--pc-btn-bg);
+  color: var(--pc-btn-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pc-arrow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.pc-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Наведение только у мыши. На телефоне :hover «залипал» после касания, и кнопка оставалась залитой;
+   там заливка видна только пока палец на кнопке (:active) */
+@media (hover: hover) {
+  .pc-arrow:hover:not(:disabled) {
+    background: var(--pc-ink);
+    border-color: var(--pc-ink);
+    color: var(--color-bg-primary);
+  }
+
+  .pc-ui-light .pc-arrow:hover:not(:disabled) { color: #20221e; }
+  .pc-ui-dark .pc-arrow:hover:not(:disabled),
+  .pc-ui-accent .pc-arrow:hover:not(:disabled) { color: #f3eee7; }
+}
+
+.pc-arrow:active:not(:disabled) {
+  background: var(--pc-ink);
+  border-color: var(--pc-ink);
+  color: var(--color-bg-primary);
+}
+
+.pc-ui-light .pc-arrow:active:not(:disabled) { color: #20221e; }
+.pc-ui-dark .pc-arrow:active:not(:disabled),
+.pc-ui-accent .pc-arrow:active:not(:disabled) { color: #f3eee7; }
+
+.pc-arrow,
+.pc-dot {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pc-arrow--side {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-color: transparent;
+  background: var(--pc-side-bg);
+  color: var(--pc-side-ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.pc-arrow--prev {
+  left: max(0.75rem, calc(50% - var(--pc-w) / 2 - 1.6rem));
+  transform: translateY(-50%);
+}
+
+.pc-arrow--next {
+  right: max(0.75rem, calc(50% - var(--pc-w) / 2 - 1.6rem));
+  transform: translateY(-50%);
+}
+
+@media (hover: hover) {
+  .pc-arrow--prev:hover:not(:disabled) { transform: translate(-0.2rem, -50%); }
+  .pc-arrow--next:hover:not(:disabled) { transform: translate(0.2rem, -50%); }
+}
+
+.pc-arrow--side:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pc-phone-only {
+  display: none;
+}
+
+/* ---- Под картинками: счётчик, стрелки, индикатор, подпись ---- */
+.pc-bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-top: 1.4rem;
+}
+
+.pc-bottom:not(:has(.pc-nav > :not(.pc-phone-only), .pc-counter)) {
+  display: none;
+}
+
+.pc-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.pc-counter {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--pc-ink);
+}
+
+.pc-bottom > .pc-counter {
+  position: absolute;
+  left: calc(50% - var(--pc-w) / 2);
+}
+
+.pc-caption {
+  display: flex;
+  justify-content: center;
+  width: var(--pc-w);
+  margin: 1.1rem auto 0;
+  text-align: center;
+}
+
+.pc-caption:empty {
+  display: none;
+}
+
+.pc-caption figcaption,
+.pc-cap-over figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* ---- Поверх картинки: индикатор и подписи на затемнении снизу ---- */
+/* Индикатор поверх картинки: маленькая капсула с размытием только вокруг точек. Раньше под ним была затемнённая
+   полоса во всю ширину рамки: она стояла на месте, пока картинки ехали, и выглядела как отдельный квадрат */
+.pc-over {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(0.75rem, 2vw, 1.25rem);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(12, 12, 11, 0.38);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.pc-ui-dark .pc-over {
+  background: rgba(243, 238, 231, 0.6);
+}
+
+.pc-over > * {
+  pointer-events: auto;
+}
+
+.pc-over .pc-counter {
+  white-space: nowrap;
+}
+
+/* На картинке «как текст» значит светлый */
+.pc-ui-auto .pc-over {
+  --pc-ink: #f3eee7;
+  --pc-soft: rgba(243, 238, 231, 0.4);
+}
+
+.pc-cap-over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 3.5rem clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 1.75rem);
+  background: linear-gradient(to top, rgba(12, 12, 11, 0.6), rgba(12, 12, 11, 0));
+  color: #f3eee7;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.pc-cap-over:not(:has(figcaption)) {
+  display: none;
+}
+
+.pc-item.is-active .pc-cap-over {
+  opacity: 1;
+  transition-delay: calc(var(--pc-speed, 600ms) * 0.5);
+}
+
+.pc-cap-over .pp-figure-caption,
+.pc-cap-over .pp-figure-credit {
+  color: rgba(243, 238, 231, 0.8);
+}
+
+.pc--ind-over .pc-cap-over {
+  padding-bottom: 4rem;
+}
+
+/* ---- Индикаторы ---- */
+@keyframes pc-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.pc-fill,
+.pc-num-fill {
+  position: absolute;
+  transform-origin: left center;
+  background: var(--pc-ink);
+  animation: pc-fill var(--pc-autoplay, 5s) linear forwards;
+  pointer-events: none;
+}
+
+.pc:not(.is-playing) .pc-fill,
+.pc:not(.is-playing) .pc-num-fill {
+  animation-play-state: paused;
+}
+
+.pc-ind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.pc-dot {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Pills: круглые точки, активная вытянута (как в окне картинок). Размер точки задан в rem, а не от ширины кнопки:
+   на телефоне кнопка уже, и точки раньше сплющивались в овалы */
+.pc-ind--pills { gap: 0.1rem; }
+.pc-ind--pills .pc-dot {
+  --pc-dot: 0.55rem;
+  width: 1.5rem;
+  height: 1.75rem;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pc-ind--pills .pc-dot.is-active { width: 2.75rem; }
+/* Сама точка — .pc-pill (раньше ::before, а заливка лежала отдельно поверх и при вытягивании точки выходила за неё).
+   Заливка внутри точки, обрезана её скруглением (overflow: hidden) */
+.pc-ind--pills .pc-pill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--pc-dot);
+  height: var(--pc-dot);
+  margin-top: calc(var(--pc-dot) / -2);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--pc-soft);
+  transform: translateX(-50%);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+@media (hover: hover) {
+  .pc-ind--pills .pc-dot:hover .pc-pill { background: color-mix(in srgb, var(--pc-ink) 60%, transparent); }
+}
+.pc-ind--pills .pc-dot.is-active .pc-pill { width: calc(var(--pc-dot) * 3); background: var(--pc-ink); }
+.pc .pc-ind--pills .pc-dot.is-active .pc-pill:has(.pc-fill) { background: var(--pc-soft); }
+.pc-ind--pills .pc-fill {
+  inset: 0;
+  animation-name: pc-fill;
+}
+
+/* Lines: тонкие черточки одной длины */
+.pc-ind--lines { gap: 0.4rem; }
+.pc-ind--lines .pc-dot { width: 2.25rem; height: 1.5rem; }
+.pc-ind--lines .pc-dot::before,
+.pc-ind--lines .pc-fill {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+}
+.pc-ind--lines .pc-dot::before { background: var(--pc-soft); transition: background-color 0.3s ease; }
+@media (hover: hover) {
+  .pc-ind--lines .pc-dot:hover::before { background: color-mix(in srgb, var(--pc-ink) 60%, transparent); }
+}
+.pc-ind--lines .pc-dot.is-active:not(:has(.pc-fill))::before { background: var(--pc-ink); }
+
+/* Numbers: 01 ——— 06 */
+.pc-ind--numbers {
+  gap: 0.9rem;
+  flex-wrap: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--pc-ink);
+}
+.pc-num-line {
+  position: relative;
+  width: clamp(5rem, 14vw, 9rem);
+  height: 1px;
+  background: var(--pc-soft);
+  overflow: hidden;
+}
+.pc-num-done {
+  position: absolute;
+  inset: 0;
+  background: var(--pc-ink);
+  transform-origin: left center;
+  transition: transform var(--pc-speed, 600ms) cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.pc-num-fill { top: 0; bottom: 0; }
+
+/* Thumbnails: маленькие превью */
+.pc-ind--thumbs { gap: 0.5rem; }
+.pc-ind--thumbs .pc-dot {
+  width: 3.4rem;
+  height: 2.4rem;
+  overflow: hidden;
+  border-radius: 3px;
+  opacity: 0.45;
+  outline: 1.5px solid transparent;
+  outline-offset: 2px;
+  transition: opacity 0.3s ease, outline-color 0.3s ease;
+}
+.pc-ind--thumbs .pc-dot img { pointer-events: none; }
+@media (hover: hover) {
+  .pc-ind--thumbs .pc-dot:hover { opacity: 0.8; }
+}
+.pc-ind--thumbs .pc-dot.is-active { opacity: 1; outline-color: var(--pc-ink); }
+.pc-ind--thumbs .pc-fill { left: 0; right: 0; bottom: 0; height: 3px; }
+
+/* ---------- Мозаика (masonry) ---------- */
+.pp-masonry {
+  columns: var(--pp-cols, 3);
+  column-gap: 1.5rem;
+}
+.pp-masonry > .pp-figure {
+  display: block;
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+.pp-masonry--tight { column-gap: 0.6rem; }
+.pp-masonry--tight > .pp-figure { margin-bottom: 0.6rem; }
+.pp-masonry--wide { column-gap: 2.75rem; }
+.pp-masonry--wide > .pp-figure { margin-bottom: 2.75rem; }
+
+/* ---------- План с параметрами (plan) ---------- */
+.pp-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 4rem;
+  align-items: center;
+}
+.pp-plan--right { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.pp-plan--right .pp-plan-media { order: 1; }
+.pp-plan-media { min-width: 0; }
+.pp-plan-facts .pp-fact {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.85rem 0;
+}
+
+/* ---------- Пара со сдвигом (offset) ---------- */
+.pp-offset {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.pp-offset--equal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.pp-offset--small-large { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.pp-offset-col { min-width: 0; }
+.pp-offset-col.is-low { padding-top: clamp(4rem, 14vw, 13rem); }
+.pp-offset.has-text .pp-offset-col.is-low { padding-top: clamp(1rem, 4vw, 4rem); }
+.pp-offset-text { max-width: 30rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+
+/* ---------- Начало раздела (chapter) ---------- */
+.pp-chapter { padding: clamp(1rem, 4vw, 3rem) 0; }
+.pp-chapter-num {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--color-accent);
+}
+.pp-chapter-num::after {
+  content: "";
+  width: 3rem;
+  height: 1px;
+  background: currentColor;
+}
+.pp-chapter-line {
+  display: block;
+  width: 3.5rem;
+  height: 1px;
+  margin-bottom: 2rem;
+  background: var(--color-accent);
+}
+.pp-slide .pp-chapter h2 {
+  font-size: clamp(2.6rem, 6vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+  margin-bottom: 1.75rem;
+}
+.pp-slide .pp-chapter--huge h2 {
+  font-size: clamp(3.2rem, 9vw, 8.5rem);
+  line-height: 0.92;
+  max-width: 14ch;
+}
+.pp-chapter-lead { max-width: 40rem; }
+.pp-slide .pp-chapter-lead p {
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+.pp-chapter.pp-align-center { text-align: center; }
+.pp-chapter.pp-align-center .pp-chapter-num { justify-content: center; }
+.pp-chapter.pp-align-center .pp-chapter-num::before { content: ""; width: 3rem; height: 1px; background: currentColor; }
+.pp-chapter.pp-align-center .pp-chapter-line,
+.pp-chapter.pp-align-center h2,
+.pp-chapter.pp-align-center .pp-chapter-lead { margin-left: auto; margin-right: auto; }
+
+/* ---------- Цитата с картинкой (quote-image) ---------- */
+.pp-quote-image {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+.pp-quote-image--right .pp-quote-image-media { order: 1; }
+.pp-quote-image .pp-quote { margin: 0; }
+.pp-quote-image .pp-quote p { font-size: clamp(1.8rem, 3.6vw, 3.3rem); }
+
+/* ---------- Панорама (panorama) ---------- */
+.pp-slide.pp-layout-panorama {
+  padding-left: 0;
+  padding-right: 0;
+}
+.pp-panorama > h2 { padding: 0 4vw; }
+.pp-panorama figcaption { padding: 0 4vw; }
+.pp-panorama-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.pp-panorama-scroll::-webkit-scrollbar { display: none; }
+.pp-panorama-inner { width: 100%; }
+.pp-panorama--low .pp-figure-media {
+  height: clamp(12rem, 26vw, 22rem);
+  aspect-ratio: auto !important;
+}
+.pp-panorama--high .pp-figure-media {
+  height: min(78svh, 46rem);
+  aspect-ratio: auto !important;
+}
+
+/* ---------- Авторы (credits) ---------- */
+.pp-credits {
+  display: grid;
+  grid-template-columns: repeat(var(--pp-cols, 3), minmax(0, 1fr));
+  gap: 2rem 3rem;
+  margin: 0;
+}
+.pp-credit {
+  padding-top: 1rem;
+  border-top: 1px solid var(--pp-line);
+}
+.pp-credit dt {
+  margin-bottom: 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.pp-credit dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+.pp-credits-wrap.pp-align-center { text-align: center; }
+
+/* ---------- Блок «Poprzedni / Następny» ----------
+   Это кнопки навигации, а не раздел страницы: компактные, с рамкой и стрелками в кружках */
+
+.pp-switcher {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 4vw;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--pp-line);
+  background: transparent;
+  color: var(--color-text-main);
+}
+
+.pp-switch {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 24rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--pp-switch-border, rgba(36, 38, 33, 0.3));
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.pp-switch-next {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.pp-switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.pp-switch-dir {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  transition: color 0.3s ease;
+}
+
+.pp-switch-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Стрелка у «Poprzedni» смотрит влево */
+.pp-switch-arrow-left svg {
+  transform: rotate(180deg);
+}
+
+.pp-switch-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+/* Заливка под курсором только у мыши (на телефоне :hover залипал после касания); касание: пока палец на кнопке */
+@media (hover: hover) {
+  .pp-switch:hover {
+    background: var(--color-text-main);
+    border-color: var(--color-text-main);
+    color: var(--pp-switch-ink, var(--color-bg-primary));
+  }
+
+  .pp-switch:hover .pp-switch-dir {
+    color: color-mix(in srgb, var(--pp-switch-ink, #f2f0ea) 70%, transparent);
+  }
+
+  .pp-switch-next:hover .pp-switch-arrow {
+    transform: translateX(0.2rem);
+  }
+
+  .pp-switch-prev:hover .pp-switch-arrow {
+    transform: translateX(-0.2rem);
+  }
+}
+
+.pp-switch:active,
+.pp-switch:focus-visible {
+  background: var(--color-text-main);
+  border-color: var(--color-text-main);
+  color: var(--pp-switch-ink, var(--color-bg-primary));
+}
+
+.pp-switch:active .pp-switch-dir,
+.pp-switch:focus-visible .pp-switch-dir {
+  color: color-mix(in srgb, var(--pp-switch-ink, #f2f0ea) 70%, transparent);
+}
+
+.pp-switch {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Свой фон (Page settings → Project switcher): блок во всю ширину страницы, без верхней линии */
+.pp-switcher.pp-switcher--filled {
+  margin: 0;
+  padding: 1.75rem 4vw;
+  border-top: 0;
+}
+
+.pp-switch-line {
+  display: none;
+}
+
+/* ---------- Проект не найден ---------- */
+
+.pp-notfound {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  min-height: 60vh;
+  padding: calc(var(--header-h, 5.5rem) + 4rem) 4vw 4rem;
+  text-align: center;
+  background: var(--color-bg-primary);
+}
+
+.pp-notfound h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+}
+
+.pp-notfound-link {
+  border-bottom: 1px solid var(--color-accent);
+  padding-bottom: 0.25rem;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   ТЕЛЕФОН: все раскладки столбиком
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .pp-slide {
+    padding: 3rem 5vw;
+  }
+
+  .pp-page > .pp-slide:first-child:not(.pp-layout-cover) {
+    padding-top: calc(var(--header-h, 5.5rem) + 2rem);
+  }
+
+  .pp-slide.pp-layout-cover {
+    padding: 0;
+  }
+
+  .pp-cover {
+    min-height: 28rem;
+  }
+
+  .pp-cover-text {
+    left: 5vw;
+    right: 5vw;
+  }
+
+  .pp-row,
+  .pp-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .pp-media-text,
+  .pp-media-text.pp-side-left {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .pp-mosaic,
+  .pp-mosaic--right {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-mosaic > .pp-figure,
+  .pp-mosaic > .pp-figure:first-child,
+  .pp-mosaic--right > .pp-figure:not(:first-child),
+  .pp-mosaic.pp-count-2 > .pp-figure:nth-child(2) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .pp-mosaic > .pp-figure:not(:first-child) .pp-figure-media {
+    flex: none;
+    aspect-ratio: 4 / 3 !important;
+  }
+
+  /* на телефоне сначала картинки, потом текст, с какой бы стороны ни стоял текст на компьютере */
+  .pp-media-text.pp-side-left .pp-media-text-body {
+    order: 0;
+  }
+
+  .pp-media-text-media.pp-count-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-media-text-body {
+    max-width: none;
+  }
+
+  .pp-fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  /* Переключатель проектов на телефоне: две компактные кнопки рядом, название обрезается многоточием */
+  .pp-switcher {
+    gap: 0.6rem;
+    margin: 0 5vw;
+    padding: 1rem 0 1.25rem;
+  }
+
+  .pp-switcher.pp-switcher--filled {
+    margin: 0;
+    padding: 1rem 5vw 1.25rem;
+  }
+
+  .pp-switch {
+    max-width: none;
+    gap: 0.55rem;
+    padding: 0.55rem 0.8rem 0.55rem 0.55rem;
+  }
+
+  .pp-switch-next {
+    padding: 0.55rem 0.55rem 0.55rem 0.8rem;
+  }
+
+  .pp-switch-arrow {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .pp-switch-arrow svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .pp-switch-dir {
+    font-size: 0.55rem;
+    letter-spacing: 0.14em;
+  }
+
+  .pp-switch-title {
+    font-size: 0.82rem;
+  }
+}
+
+/* ==========================================================================
+   ТЕЛЕФОН: отступы, ленты вместо столбиков, новые раскладки
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  /* Отступы и размеры текста */
+  .pp-slide {
+    padding: 2.25rem 5vw;
+  }
+
+  .pp-slide.pp-layout-divider {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .pp-slide h2 {
+    font-size: clamp(1.75rem, 7.5vw, 2.4rem);
+    margin-bottom: 1.1rem;
+  }
+
+  .pp-slide p {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .pp-quote p {
+    font-size: clamp(1.6rem, 7vw, 2.4rem);
+  }
+
+  .pp-quote::before {
+    margin-bottom: 1.25rem;
+  }
+
+  .pp-figure-title {
+    font-size: 1.2rem;
+  }
+
+  .pp-figure figcaption {
+    margin-top: 0.6rem;
+  }
+
+  .pp-column h3,
+  .pp-step h3 {
+    font-size: 1.25rem;
+  }
+
+  .pp-columns {
+    gap: 1.5rem;
+  }
+
+  /* «Images in a row» и «Large + two small»: лента, которая листается пальцем, или по две в ряд */
+  .pp-row.pp-phone-strip,
+  .pp-mosaic.pp-phone-strip {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin: 0 -5vw;
+    padding: 0 5vw 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 5vw;
+    scrollbar-width: none;
+  }
+
+  .pp-row.pp-phone-strip::-webkit-scrollbar,
+  .pp-mosaic.pp-phone-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pp-phone-strip > .pp-figure,
+  .pp-phone-strip > .pp-loop-clone {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+
+  .pp-phone-strip > .pp-loop-clone {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Лента «Images in a row» тянется и мышью (узкое окно, вертикальный монитор). LoopRow ставит:
+     data-grab — пока тянут и пока лента доезжает до картинки (прилипание к картинкам выключено);
+     data-grabbing — только пока кнопка мыши зажата (курсор «тянет», как в карусели) */
+  .pp-row.pp-phone-strip[data-grab] {
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .pp-row.pp-phone-strip[data-grabbing],
+  .pp-row.pp-phone-strip[data-grabbing] .pp-zoomable,
+  .pp-row.pp-phone-strip[data-grabbing] .pp-zoomable img {
+    cursor: grabbing;
+  }
+
+  .pp-row.pp-phone-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+  }
+
+  .pp-row.pp-phone-two .pp-figure-title {
+    font-size: 1rem;
+  }
+
+  /* «Images with text»: текст первым */
+  .pp-media-text.pp-phone-text-first .pp-media-text-body,
+  .pp-media-text.pp-side-left.pp-phone-text-first .pp-media-text-body {
+    order: -1;
+  }
+
+  /* Рисунок-декор на телефоне: своё место и размер (resolve.ts: «Auto» — вдвое большая доля ширины, «Custom» — заданные),
+     скрыт или прозрачнее поверх текста (data-over-text ставит useDecorFade) */
+  .pp-decor-box.pp-decor--phone-hide {
+    display: none;
+  }
+
+  .pp-slide img.pp-decor {
+    left: var(--d-px, var(--d-x));
+    top: var(--d-py, var(--d-y));
+    width: var(--d-pw, var(--d-w));
+  }
+
+  .pp-decor-box[data-over-text] img.pp-decor {
+    opacity: calc(var(--d-op, 1) * (1 - var(--d-fade, 0)));
+  }
+
+  /* Картинка на всю ширину */
+  .pp-slide.pp-layout-full {
+    padding: 0;
+  }
+
+  .pp-full--h-screen .pp-figure-media {
+    min-height: 20rem;
+  }
+
+  .pp-full figcaption {
+    padding: 0 5vw;
+  }
+
+  .pp-full-text {
+    left: 5vw;
+    max-width: 90vw;
+  }
+
+  .pp-full--t-bottom-right .pp-full-text {
+    right: 5vw;
+  }
+
+  .pp-full--t-center .pp-full-text {
+    width: 90vw;
+  }
+
+  .pp-full--t-below > .pp-full-text {
+    padding: 2rem 5vw 2.5rem;
+  }
+
+  /* Лента */
+  .pp-strip { --pp-strip-h: 64vw; }
+  .pp-strip--small { --pp-strip-h: 46vw; }
+  .pp-strip--large { --pp-strip-h: min(100vw, 70svh); }
+
+  .pp-strip-track {
+    gap: 0.9rem;
+    margin: 0 -5vw;
+    padding: 0 5vw 0.25rem;
+    scroll-padding: 0 5vw;
+    scroll-snap-type: x mandatory;
+  }
+
+  /* До / после */
+  .pp-compare-text {
+    margin-bottom: 1.25rem;
+  }
+
+  .pp-compare-knob {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .pp-compare-tag {
+    top: 0.6rem;
+    font-size: 0.55rem;
+  }
+
+  .pp-compare-tag--before { left: 0.6rem; }
+  .pp-compare-tag--after { right: 0.6rem; }
+  .pp-compare--top-bottom .pp-compare-tag--after { bottom: 0.6rem; left: 0.6rem; }
+
+  /* Крупные цифры: по две в ряд */
+  .pp-numbers {
+    grid-template-columns: repeat(min(2, var(--pp-cols, 2)), minmax(0, 1fr));
+    gap: 1.75rem 1rem;
+  }
+
+  .pp-number dd {
+    font-size: clamp(2.2rem, 11vw, 3.2rem);
+  }
+
+  /* Этапы: столбиком, метка слева, линия вниз к следующему этапу */
+  .pp-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .pp-step {
+    padding-left: 3.6rem;
+    min-height: 2.6rem;
+  }
+
+  .pp-step-mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+
+  .pp-step h3 {
+    padding-top: 0.45rem;
+  }
+
+  .pp-step::before,
+  .pp-step:last-child::before {
+    top: 3.35rem;
+    bottom: -1.75rem;
+    left: 1.3rem;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .pp-step:last-child::before {
+    display: none;
+  }
+
+  .pp-steps--dots .pp-step {
+    padding-left: 2rem;
+    min-height: 0;
+  }
+
+  .pp-steps--dots .pp-step-mark {
+    top: 0.6rem;
+  }
+
+  .pp-steps--dots .pp-step::before {
+    top: 1.75rem;
+    left: 0.375rem;
+  }
+
+  /* Текст стоит, картинки едут: на телефоне просто текст, потом картинки */
+  .pp-sticky,
+  .pp-sticky--right {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .pp-sticky--right .pp-sticky-text {
+    order: 0;
+  }
+
+  .pp-sticky-inner {
+    position: static;
+    max-width: none;
+  }
+
+  .pp-sticky-media {
+    gap: 1.5rem;
+  }
+}
+
+/* Телефон: дополнительные раскладки */
+@media (max-width: 900px) {
+  /* Карусель: центральная почти во всю ширину, края соседних видны; стрелки внизу у индикатора */
+  .pc--coverflow,
+  .pc--coverflow.pc--small,
+  .pc--coverflow.pc--large { --pc-w: 84%; --pc-s: 0.86; --pc-gap: 0.6rem; }
+  .pc--slide, .pc--slide.pc--small, .pc--slide.pc--large,
+  .pc--fade, .pc--fade.pc--small, .pc--fade.pc--large { --pc-w: 100%; }
+
+  .pc-arrow--side { display: none; }
+  .pc-phone-only { display: grid; }
+  .pc-bottom:not(:has(.pc-nav > :not(.pc-phone-only), .pc-counter)) { display: flex; }
+
+  .pc-arrow { width: 2.5rem; height: 2.5rem; }
+  .pc-arrow svg { width: 1rem; height: 1rem; }
+  .pc-nav { gap: 0.6rem; }
+  .pc-bottom { margin-top: 1rem; }
+  .pc-bottom > .pc-counter { position: static; margin-right: auto; }
+  .pc-bottom:has(> .pc-counter) .pc-nav { margin-right: auto; }
+  .pc-ind--thumbs .pc-dot { flex: none; width: 2.6rem; height: 1.9rem; }
+  /* Превью в одну строку между стрелками, лишние прокручиваются пальцем */
+  .pc-ind--thumbs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: calc(100vw - 10vw - 7rem);
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pc-ind--thumbs::-webkit-scrollbar { display: none; }
+  .pc-ind--pills .pc-dot { width: 1.25rem; }
+  .pc-ind--pills .pc-dot.is-active { width: 2.3rem; }
+  .pc-over { padding: 0.15rem 0.6rem; bottom: 0.6rem; }
+  .pc-cap-over { padding: 2.5rem 0.9rem 0.9rem; }
+  .pc--ind-over .pc-cap-over { padding-bottom: 3rem; }
+
+  .pp-masonry { columns: var(--pp-phone-cols, 2); column-gap: 0.75rem; }
+  .pp-masonry > .pp-figure { margin-bottom: 0.75rem; }
+
+  .pp-plan,
+  .pp-plan--right,
+  .pp-quote-image,
+  .pp-offset,
+  .pp-offset--equal,
+  .pp-offset--small-large {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .pp-plan--right .pp-plan-media,
+  .pp-quote-image--right .pp-quote-image-media { order: 0; }
+  .pp-offset-col.is-low,
+  .pp-offset.has-text .pp-offset-col.is-low { padding-top: 0; }
+  /* Вторая картинка пары чуть уже и прижата вправо: сдвиг остаётся заметен и на телефоне */
+  .pp-offset-col:last-child .pp-figure { width: 82%; margin-left: auto; }
+
+  .pp-chapter { padding: 0.5rem 0; }
+  .pp-slide .pp-chapter h2 { font-size: clamp(2.2rem, 10vw, 3.2rem); }
+  .pp-slide .pp-chapter--huge h2 { font-size: clamp(2.6rem, 13vw, 4.2rem); }
+
+  .pp-panorama > h2,
+  .pp-panorama figcaption { padding: 0 5vw; }
+  .pp-panorama--phone-scroll .pp-panorama-inner {
+    width: max(100%, calc(var(--pp-pano-h, 62vw) * var(--pp-ar, 3)));
+  }
+  .pp-panorama--phone-scroll .pp-figure-media {
+    height: var(--pp-pano-h, 62vw);
+    aspect-ratio: auto !important;
+  }
+  .pp-panorama--phone-scroll.pp-panorama--low { --pp-pano-h: 46vw; }
+  .pp-panorama--phone-scroll.pp-panorama--high { --pp-pano-h: 110vw; }
+
+  .pp-credits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+}
+
+/* Касание: стрелки ленты не нужны (листается пальцем) */
+@media (hover: none) {
+  .pp-strip-nav {
+    display: none;
+  }
+
+  .pp-strip-track {
+    cursor: auto;
+  }
+}
+
+/* ==========================================================================
+   АНИМАЦИИ ПОЯВЛЕНИЯ СЛАЙДОВ
+   Слайд с data-anim прячется, только когда скрипт готов его показать (у .pp-page есть data-reveal),
+   и появляется один раз, когда в окне видно около 20% слайда (data-in ставит projectPage/useReveal.ts).
+   ========================================================================== */
+
+.pp-slide[data-anim] > .pp-slide-body,
+.pp-slide[data-anim] > .pp-decor-box {
+  transition:
+    opacity 0.9s ease,
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1.1s ease;
+}
+
+.pp-page[data-reveal] .pp-slide[data-anim]:not([data-in]) > .pp-decor-box {
+  filter: opacity(0);
+}
+
+/* fade: проявление */
+.pp-page[data-reveal] .pp-slide[data-anim="fade"]:not([data-in]) > .pp-slide-body {
+  opacity: 0;
+}
+
+/* rise: подъём снизу */
+.pp-page[data-reveal] .pp-slide[data-anim="rise"]:not([data-in]) > .pp-slide-body {
+  opacity: 0;
+  transform: translateY(3rem);
+}
+
+/* stagger: части слайда поднимаются по очереди */
+.pp-slide[data-anim="stagger"] > .pp-slide-body > * > * {
+  transition:
+    opacity 0.8s ease,
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pp-slide[data-anim="stagger"] > .pp-slide-body > * > :nth-child(2) { transition-delay: 0.12s; }
+.pp-slide[data-anim="stagger"] > .pp-slide-body > * > :nth-child(3) { transition-delay: 0.24s; }
+.pp-slide[data-anim="stagger"] > .pp-slide-body > * > :nth-child(4) { transition-delay: 0.36s; }
+.pp-slide[data-anim="stagger"] > .pp-slide-body > * > :nth-child(5) { transition-delay: 0.48s; }
+.pp-slide[data-anim="stagger"] > .pp-slide-body > * > :nth-child(n + 6) { transition-delay: 0.6s; }
+.pp-page[data-reveal] .pp-slide[data-anim="stagger"]:not([data-in]) > .pp-slide-body > * > * {
+  opacity: 0;
+  transform: translateY(2.5rem);
+}
+
+/* zoom: картинки «наезжают», всё остальное проявляется */
+.pp-slide[data-anim="zoom"] .pp-figure-media img {
+  transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pp-page[data-reveal] .pp-slide[data-anim="zoom"]:not([data-in]) > .pp-slide-body {
+  opacity: 0;
+}
+.pp-page[data-reveal] .pp-slide[data-anim="zoom"]:not([data-in]) .pp-figure-media img {
+  transform: scale(1.12);
+}
+
+/* reveal: картинки открываются шторкой снизу вверх, подписи и текст проявляются */
+.pp-slide[data-anim="reveal"] .pp-figure-media {
+  transition: clip-path 1.3s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.pp-page[data-reveal] .pp-slide[data-anim="reveal"]:not([data-in]) .pp-figure-media {
+  clip-path: inset(100% 0 0 0);
+}
+.pp-page[data-reveal] .pp-slide[data-anim="reveal"]:not([data-in]) > .pp-slide-body :is(figcaption, h2, h3, p, dl, blockquote) {
+  opacity: 0;
+}
+.pp-slide[data-anim="reveal"] > .pp-slide-body :is(figcaption, h2, h3, p, dl, blockquote) {
+  transition: opacity 0.9s ease 0.5s;
+}
+
+/* draw: разделители «прорисовываются», содержимое проявляется */
+.pp-slide[data-anim="draw"] > .pp-dv {
+  transition: clip-path 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+.pp-page[data-reveal] .pp-slide[data-anim="draw"]:not([data-in]) > .pp-dv--top,
+.pp-page[data-reveal] .pp-slide[data-anim="draw"]:not([data-in]) > .pp-dv--bottom {
+  clip-path: inset(-50% 100% -50% 0);
+}
+.pp-page[data-reveal] .pp-slide[data-anim="draw"]:not([data-in]) > .pp-dv--left,
+.pp-page[data-reveal] .pp-slide[data-anim="draw"]:not([data-in]) > .pp-dv--right {
+  clip-path: inset(0 -50% 100% -50%);
+}
+.pp-slide[data-anim="draw"] > .pp-dv {
+  clip-path: inset(-50% -50% -50% -50%);
+}
+.pp-page[data-reveal] .pp-slide[data-anim="draw"]:not([data-in]) > .pp-slide-body {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   УВЕЛИЧЕНИЕ КАРТИНОК: окно просмотра и лупа
+   ========================================================================== */
+
+/* Картинка открывает окно-карусель (projectPage/PageGallery.tsx). Курсор как у миниатюр в шторке на главной.
+   При наведении картинка чуть приближается и в углу появляется кружок со значком «развернуть».
+   Рамки фокуса и кружка при фокусе нет: после закрытия окна фокус возвращается на картинку, и рамка (раньше оранжевая)
+   оставалась на ней без видимой причины */
+.pp-zoomable {
+  position: relative;
+  cursor: pointer;
+  outline: none;
+}
+
+.pp-zoomable img {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Мышь: картинка под курсором чуть приближается.
+   Телефон: наведения нет (раньше :hover «залипал» у картинки, которой коснулись, поэтому приближение было то у одних,
+   то у других). Вместо этого чуть приближается картинка, которая сейчас посередине экрана: атрибут data-centered ставит
+   projectPage/useCenterZoom.ts. В каруселях не действует: там картинки двигаются сами */
+@media (hover: hover) {
+  .pp-page .pp-slide .pp-zoomable:hover img {
+    transform: scale(1.04);
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@media (hover: none) {
+  .pp-zoomable img {
+    transition: transform 1.1s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+
+  .pp-page .pp-slide .pp-zoomable[data-centered] img {
+    transform: scale(1.05);
+  }
+
+  .pp-page .pp-slide .pc .pp-zoomable[data-centered] img {
+    transform: none;
+  }
+}
+
+.pp-zoomable::after {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #efede7
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2320221e' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5'/%3E%3C/svg%3E")
+    center / 1.15rem no-repeat;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  transform: scale(0);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .pp-zoomable:hover::after {
+    transform: scale(1);
+  }
+}
+
+@media (hover: none) {
+  /* На телефоне наведения нет: маленький кружок появляется, только пока палец на картинке (касание или зажатие).
+     Раньше он был виден у всех картинок всегда. :active на iPhone включает слушатель touchstart в useCenterZoom */
+  .pp-zoomable::after {
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 2rem;
+    height: 2rem;
+    background-size: 0.9rem;
+    opacity: 0.9;
+  }
+
+  .pp-zoomable:active::after {
+    transform: scale(1);
+  }
+}
+
+/* Выключено у картинки в редакторе (вкладка Zoom, «On hover / touch»):
+   pp-no-hover — без приближения при наведении мышью и у картинки посередине экрана на телефоне;
+   pp-no-icon — без кружка «развернуть» (окно картинок при этом открывается как обычно) */
+.pp-page .pp-slide .pp-zoomable.pp-no-hover:hover img,
+.pp-page .pp-slide .pp-zoomable.pp-no-hover[data-centered] img {
+  transform: none;
+}
+
+.pp-zoomable.pp-no-icon::after {
+  display: none;
+}
+
+/* Окно картинок открыли из ленты, пока она ехала: лента стоит на месте, прилипание выключено (interactive.tsx
+   freezeForViewer), иначе картинка под «полётом» сдвигалась. Снимается при следующем касании ленты */
+[data-frozen] {
+  scroll-snap-type: none !important;
+}
+
+/* Футер и переключатель проектов лежат над рисунками-декорами (z до 39), как первый экран */
+.pp-page ~ footer,
+.pp-page ~ .pp-switcher {
+  position: relative;
+  z-index: 46;
+}
+
+.pp-lens {
+  position: fixed;
+  z-index: 82; /* над окном-каруселью (80), под шапкой (100) */
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  border-radius: 50%;
+  border: 1px solid rgba(243, 238, 231, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(24, 25, 22, 0.25),
+    0 14px 40px rgba(24, 25, 22, 0.35);
+  background-color: var(--color-bg-dark);
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pp-lens.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Сила лупы внизу круга: появляется, когда её меняют колесом мыши, и гаснет через секунду */
+.pp-lens-k {
+  position: absolute;
+  left: 50%;
+  bottom: 0.7rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(12, 12, 11, 0.7);
+  color: #efede7;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.25s ease;
+}
+
+.pp-lens-k.is-shown {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  /* Боковые разделители на телефоне не помещаются в узкие поля */
+  .pp-dv--left,
+  .pp-dv--right {
+    display: none;
+  }
+
+  .pp-dv--top,
+  .pp-dv--bottom {
+    left: 5vw;
+    right: 5vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-cover-img { animation: none; }
+  /* Посетитель попросил меньше движения: анимации появления не включаются (useReveal не ставит data-reveal) */
+}
+
+/* Телефоны и планшеты (без мыши): размытие под капсулой с точками карусели убрано. Пока картинки едут, браузеру
+   пришлось бы размывать их каждый кадр — на телефоне это заметно снижает плавность. Вместо него плотнее фон */
+@media (hover: none) {
+  .pc-over {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(12, 12, 11, 0.55);
+  }
+  .pc-ui-dark .pc-over {
+    background: rgba(243, 238, 231, 0.82);
+  }
+}
+
+/* ==========================================================================
+   СВОЙ ЦВЕТ ТЕКСТА, ШИРИНА ТЕКСТА, ОТСТУПЫ СЛАЙДА (настройки в Slide.options, projectPage/slideLook.ts)
+   ========================================================================== */
+
+/* Цвет текста: переменные --color-text-main/--color-text-muted/--pp-line стоят прямо в style слайда (сильнее pp-tone-*).
+   Цвет заголовков отдельно */
+.pp-slide.pp-has-hcolor > .pp-slide-body :is(h2, h3) {
+  color: var(--pp-head-color);
+}
+
+/* Ширина текста в % (от слайда или от колонки текста в раскладках «картинка + текст»); на телефоне текст во всю ширину */
+@media (min-width: 901px) {
+  .pp-slide.pp-has-textw > .pp-slide-body :is(
+    .pp-text, .pp-media-text-body, .pp-facts, .pp-quote, .pp-full-text, .pp-compare-text, .pp-sticky-inner,
+    .pp-offset-text, .pp-chapter-lead, .pp-columns, .pp-credits, .pp-numbers, .pp-steps, .pp-plan-body
+  ) {
+    max-width: var(--pp-text-w);
+  }
+
+  .pp-slide.pp-has-textw > .pp-slide-body .pp-chapter h2 {
+    max-width: var(--pp-text-w);
+  }
+}
+
+/* Отступы сверху / снизу в % обычного (5rem; на телефоне 2.25rem). Первый слайд без первого экрана — плюс высота шапки */
+.pp-slide {
+  --pp-pad-base: 5rem;
+}
+
+.pp-page .pp-slide.pp-pad-t {
+  padding-top: calc(var(--pp-pad-base) * var(--pp-pad-tk, 1));
+}
+
+.pp-page .pp-slide.pp-pad-b {
+  padding-bottom: calc(var(--pp-pad-base) * var(--pp-pad-bk, 1));
+}
+
+.pp-page > .pp-slide.pp-pad-t:first-child:not(.pp-layout-cover) {
+  padding-top: calc(var(--header-h, 5.5rem) + var(--pp-pad-base) * 0.8 * var(--pp-pad-tk, 1));
+}
+
+@media (max-width: 900px) {
+  .pp-slide {
+    --pp-pad-base: 2.25rem;
+  }
+}

@@ -1,0 +1,496 @@
+/* ==========================================================================
+   Страница загрузки и страницы ошибок («чертёж»)
+   Сама страница загрузки — в index.html (видна до загрузки скриптов), здесь только пауза вступления под ней.
+   ========================================================================== */
+
+/* Пока лист загрузки на экране, вступление главного экрана и шапки стоит: начнётся, когда лист уедет вверх */
+html[data-site-loading] .site-header,
+html[data-site-loading] .hero-slide.is-first,
+html[data-site-loading] .hero-reveal {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Шапка, когда сервер не ответил (Header bare) ---------- */
+
+/* Меню и «Porozmawiajmy» ведут к разделам и контактам, которых без данных нет: прячем, место в шапке остаётся */
+.site-header.is-bare nav,
+.site-header.is-bare .porozmawiajmy,
+.site-header.is-bare .mobile-dots-btn {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Ни данных, ни прошлого визита: имени не знаем, пустой кружок не показываем */
+.site-header.is-anonymous .brand {
+  visibility: hidden;
+}
+
+/* Сервер вернулся: пункты меню и кнопка по очереди опускаются на место и проявляются из лёгкого размытия.
+   translate, а не transform: у кнопок свои transform при наведении */
+.site-header.is-revealing nav > a,
+.site-header.is-revealing .porozmawiajmy,
+.site-header.is-revealing .mobile-dots-btn {
+  animation: st-header-in 0.85s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.site-header.is-revealing nav > a:nth-child(1) { animation-delay: 0.1s; }
+.site-header.is-revealing nav > a:nth-child(2) { animation-delay: 0.2s; }
+.site-header.is-revealing nav > a:nth-child(3) { animation-delay: 0.3s; }
+.site-header.is-revealing nav > a:nth-child(4) { animation-delay: 0.4s; }
+.site-header.is-revealing nav > a:nth-child(n + 5) { animation-delay: 0.5s; }
+.site-header.is-revealing .mobile-dots-btn { animation-delay: 0.25s; }
+.site-header.is-revealing .porozmawiajmy { animation-delay: 0.45s; }
+
+@keyframes st-header-in {
+  from { opacity: 0; translate: 0 -12px; filter: blur(4px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header.is-revealing nav > a,
+  .site-header.is-revealing .porozmawiajmy,
+  .site-header.is-revealing .mobile-dots-btn {
+    animation-name: st-fade-in;
+    animation-duration: 0.4s;
+    animation-delay: 0s;
+  }
+}
+
+/* ---------- Страница ошибки ---------- */
+
+/* Вверху страницы шапка прозрачная с белым текстом (рассчитана на картинку главного экрана).
+   На светлой странице ошибки текст шапки тёмный */
+body:has(.st-page) .site-header:not(.is-solid) .brand,
+body:has(.st-page) .site-header:not(.is-solid) nav a,
+body:has(.st-page) .site-header:not(.is-solid) .lang-btn,
+body:has(.st-page) .site-header:not(.is-solid) .lang-btn.is-active,
+body:has(.st-page) .site-header:not(.is-solid) .porozmawiajmy {
+  color: var(--color-text-main);
+}
+
+body:has(.st-page) .site-header:not(.is-solid) nav a:hover,
+body:has(.st-page) .site-header:not(.is-solid) .lang-btn:hover,
+body:has(.st-page) .site-header:not(.is-solid) .porozmawiajmy:hover {
+  color: var(--color-accent);
+}
+
+body:has(.st-page) .site-header:not(.is-solid) .brand > span:first-child {
+  border-color: rgba(36, 38, 33, 0.45);
+}
+
+body:has(.st-page) .site-header:not(.is-solid) .lang-btn::after,
+body:has(.st-page) .site-header:not(.is-solid) .mobile-dots-btn .dot {
+  background-color: var(--color-text-main);
+}
+
+body:has(.st-page) .site-header:not(.is-solid) .porozmawiajmy {
+  border-bottom-color: rgba(36, 38, 33, 0.4);
+}
+
+body:has(.st-page) .site-header:not(.is-solid) .mobile-dots-btn {
+  border-color: rgba(36, 38, 33, 0.25);
+}
+
+.st-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(2rem, 6vw, 6rem);
+  row-gap: 3.5rem;
+  min-height: 100svh;
+  padding: calc(var(--header-h, 5.5rem) + 3rem) 6vw 4.5rem;
+  background: var(--color-bg-primary);
+  color: var(--color-text-main);
+}
+
+.st-art {
+  justify-self: center;
+  width: 100%;
+  max-width: 30rem;
+}
+
+/* У svg в globals.css размер значка (1.25rem): здесь рисунок во всю ширину колонки */
+.st-art .st-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.st-copy {
+  max-width: 32rem;
+}
+
+.st-title {
+  margin: 1rem 0 1.25rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.st-text {
+  margin: 0 0 2.25rem;
+  color: var(--color-text-muted);
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.st-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid var(--color-text-main);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-main);
+  font: inherit;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.st-btn--solid {
+  border-color: var(--color-bg-dark);
+  background: var(--color-bg-dark);
+  color: var(--color-bg-primary);
+}
+
+.st-btn:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .st-btn:hover:not(:disabled) {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: #fff;
+  }
+}
+
+.st-btn:active:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.st-btn:focus-visible,
+.st-card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* «Повторяем автоматически каждые 5 секунд»: пульсирующая точка, как индикатор связи */
+.st-auto {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.st-auto-dot {
+  position: relative;
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.st-auto-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: st-ping 1.6s ease-out infinite;
+}
+
+@keyframes st-ping {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(3); opacity: 0; }
+}
+
+.st-spin {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: st-spin 0.8s linear infinite;
+}
+
+@keyframes st-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Карточки проектов на 404 ---------- */
+
+.st-suggest {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 1.25rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(36, 38, 33, 0.14);
+}
+
+.st-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+.st-card {
+  display: grid;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.st-card-img {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+  background: rgba(36, 38, 33, 0.06);
+}
+
+.st-card-img img {
+  transition: transform 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@media (hover: hover) {
+  .st-card:hover .st-card-img img {
+    transform: scale(1.04);
+  }
+  .st-card:hover .st-card-title {
+    color: var(--color-accent);
+  }
+}
+
+.st-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  line-height: 1.15;
+  transition: color 0.3s ease;
+}
+
+.st-card-meta {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- Чертёж: линии прорисовываются по очереди (--d) ---------- */
+
+.st-ln {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: st-draw 1.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: calc(0.15s + var(--d, 0) * 0.12s);
+}
+
+.st-ln--accent {
+  stroke: var(--color-accent);
+  stroke-width: 0.7;
+}
+
+@keyframes st-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* «404»: контур букв прорисовывается, потом чуть заливается; по контуру медленно бежит штрих */
+.st-404 {
+  font-family: var(--font-serif);
+  font-size: 150px;
+  fill: rgba(142, 91, 63, 0);
+  stroke: var(--color-text-main);
+  stroke-width: 1.1;
+  stroke-dasharray: 1100;
+  stroke-dashoffset: 1100;
+  animation:
+    st-draw-404 2.2s cubic-bezier(0.65, 0, 0.35, 1) 0.55s forwards,
+    st-fill-404 1.4s ease 2.3s forwards;
+}
+
+@keyframes st-draw-404 {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes st-fill-404 {
+  to { fill: rgba(142, 91, 63, 0.1); }
+}
+
+/* Обрыв: правая часть здания отъезжает и «дышит», линия обрыва мерцает */
+.st-drift {
+  opacity: 0.4;
+  animation: st-drift 5s ease-in-out 1.4s infinite;
+}
+
+.st-drift .st-ln {
+  stroke-dasharray: 0.03 0.02;
+  stroke-dashoffset: 0;
+  animation: st-fade-in 1.2s ease forwards;
+  animation-delay: calc(0.4s + var(--d, 0) * 0.12s);
+  opacity: 0;
+}
+
+@keyframes st-fade-in {
+  to { opacity: 1; }
+}
+
+@keyframes st-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(4px, 2px) rotate(0.8deg); }
+}
+
+.st-drift {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+}
+
+.st-break {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation:
+    st-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.2s forwards,
+    st-flicker 3.2s steps(1, end) 2.4s infinite;
+}
+
+@keyframes st-flicker {
+  0%, 100% { opacity: 1; }
+  8% { opacity: 0.25; }
+  11% { opacity: 1; }
+  15% { opacity: 0.4; }
+  18% { opacity: 1; }
+}
+
+/* ---------- Текст и карточки поднимаются по очереди (как текст главного экрана) ---------- */
+
+.st-rise {
+  opacity: 0;
+  animation: st-rise 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation-delay: calc(0.35s + var(--i, 0) * 0.12s);
+}
+
+@keyframes st-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Телефон и планшет ---------- */
+
+@media (max-width: 900px) {
+  .st-page {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 2.25rem;
+    padding: calc(var(--header-h, 5.5rem) + 1.5rem) 1.25rem 3.5rem;
+  }
+
+  .st-art {
+    max-width: 22rem;
+  }
+
+  .st-copy {
+    max-width: 36rem;
+  }
+
+  .st-title {
+    margin: 0.75rem 0 1rem;
+  }
+
+  .st-text {
+    margin-bottom: 1.75rem;
+  }
+
+  .st-actions .st-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .st-suggest {
+    padding-top: 2rem;
+  }
+
+  /* Карточки — лента, которую листают пальцем */
+  .st-cards {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(72%, 19rem);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
+    scroll-padding: 0 1.25rem;
+  }
+
+  .st-cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .st-card {
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- Без лишнего движения: рисунок сразу целиком, текст просто проявляется ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .st-ln,
+  .st-break,
+  .st-404 {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .st-404 {
+    fill: rgba(142, 91, 63, 0.1);
+  }
+  .st-drift,
+  .st-drift .st-ln {
+    animation: none;
+    opacity: 0.4;
+  }
+  .st-drift .st-ln {
+    opacity: 1;
+  }
+  .st-rise {
+    animation-name: st-fade-in;
+    animation-duration: 0.4s;
+    animation-delay: 0s;
+  }
+  .st-card-img img {
+    transition: none;
+  }
+  .st-auto-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
