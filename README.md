@@ -5,11 +5,22 @@ long-form project pages built from 20+ slide layouts — directly on the live pa
 
 **Stack:** React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · React Router 7 · ASP.NET Core 9 (Minimal APIs) · EF Core · SQLite · SkiaSharp · nginx · Docker
 
-<!-- Screenshots / GIF: put files in docs/ and uncomment
-![Home page](docs/home.png)
-![Image flight from the carousel to a project page](docs/flight.gif)
-![Slide editor](docs/editor.png)
--->
+![The card image "flies" into the project page and back](docs/flight.gif)
+
+| Home page | Project page |
+|---|---|
+| ![Home page](docs/home.jpg) | ![Project page cover](docs/page-cover.jpg) |
+| ![Images with text slide](docs/page-media.jpg) | ![Big numbers and carousel slides](docs/page-numbers.jpg) |
+
+| Slide editor | Layout picker (22 layouts) |
+|---|---|
+| ![Slide editor](docs/editor-content.jpg) | ![Layout picker](docs/layout-picker.jpg) |
+
+| Phone | |
+|---|---|
+| ![Project page on a phone](docs/m-cover.jpg) | ![Slide on a phone](docs/m-media.jpg) |
+
+*Screenshots use the demo content: a fictional architect and photos from Unsplash.*
 
 ## Highlights
 
