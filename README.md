@@ -3,6 +3,10 @@
 A portfolio website for an architect with its own **visual CMS**: the owner edits every part of the site — including
 long-form project pages built from 20+ slide layouts — directly on the live page, without touching code.
 
+**▶ Live demo: [architect-portfolio-cms.vercel.app](https://architect-portfolio-cms.vercel.app)** — open the
+[admin](https://architect-portfolio-cms.vercel.app/admin) and try the CMS, no sign-up needed. The demo runs without the
+server: the API is replaced in the browser (`client/src/demo`), and your changes are saved only in your browser.
+
 **Stack:** React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · React Router 7 · ASP.NET Core 9 (Minimal APIs) · EF Core · SQLite · SkiaSharp · nginx · Docker
 
 ![The card image "flies" into the project page and back](docs/flight.gif)
